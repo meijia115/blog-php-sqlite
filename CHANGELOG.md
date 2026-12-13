@@ -1,5 +1,18 @@
 # 更新记录
 
+## v1.2.18（全站防闪烁与跨页体验优化）
+- **本地字体同步加载与 `.woff2` 预加载**：
+  - `app/views/partials/head.php`（`$fontMode === 'local'`）与 `app/views/install/layout.php` 将本地 `assets/fonts/fonts.css` 改为同步样式表加载，并在前台/后台头部提前以 `crossorigin` 预加载 `ma-shan-zheng-400.woff2` 与 `lxgw-wenkai-400.woff2`，消除侧栏书法标题与正文首次渲染回闪（外链 CDN 模式保持异步非阻塞）。
+- **前后台桌面端外层留白与书本高度对齐**：
+  - `assets/css/shared.css` 将桌面端 `body` `padding` 对齐为 `2rem`、`.book-container` `min-height` 对齐为 `85vh`（保留 `max-width: 1200px` 与移动端样式不变），消除前后台互切时的 12px 垂直跳动。
+- **窄屏长文章目录 CSS 默认折叠**：
+  - `assets/css/shared.css` 在 `@media (max-width: 1079px)` 下默认收起 `.article-toc-aside:not(.is-expanded)` 的目录列表与箭头状态；`assets/js/core.js` 在窄屏改用 `.is-expanded` 切换并在点击目录锚点后自动收起，消除首屏先展开再收起的跳动。
+- **后台「系统设置」服务端直出指定页签**：
+  - `SettingsController::page()` 与 `app/views/admin/settings.php` 支持读取 `?tab=`（`basic`/`storage`/`ai`/`security`/`backup`）与 `?sub=`（`business`/`media`）直出对应激活页签，同步更新 `dashboard.php`、`post-edit.php` 跳转链接与 `assets/js/pages/admin/settings.js` 刷新定位（同时保留 `#tab-...` 与 `#tab-timezone` 旧锚点兼容）。
+- **原生跨页平滑过渡与版本同步**：
+  - `assets/css/shared.css` 增加 `@view-transition { navigation: auto; }`，并在桌面端（`>= 769px`）为 `#sidebar` 固定 `view-transition-name: sy-sidebar;`（尊重 `prefers-reduced-motion`）。
+  - 重建 `front.bundle.css` 与 `admin.bundle.css`，并升级 `SY_VERSION` 至 `1.2.18`。
+
 ## v1.2.17（真农历日期纠偏、长标题全端单行省略与灯箱加载提示）
 - **全面修复「阳历套农历皮」并建立「数字公历 / 汉字真农历」视觉区分**：
   - `core/CnDate.php` 将 `MONTHS[12]` 由 `'腊月'` 修正为 `'十二月'`，按公历 1–12 月对应真实节气校准 `SEASONS`（如 12 月仲冬、1 月季冬），并新增 `solarMonthSeason()` 输出 `12月 · 仲冬` 式数字公历月+时令格式。

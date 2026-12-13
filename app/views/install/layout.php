@@ -17,9 +17,7 @@ $stepNames = [1 => '环境检查', 2 => '数据库', 3 => '站点与管理员', 
 <link rel="stylesheet" href="<?= $A ?>css/admin.css?v=<?= SY_VERSION ?>">
 <link rel="stylesheet" href="<?= $A ?>css/install.css?v=<?= SY_VERSION ?>">
 <link rel="stylesheet" href="<?= $A ?>css/tailwind-utilities.css?v=<?= SY_VERSION ?>">
-<link rel="preload" as="style" href="<?= $A ?>fonts/fonts.css?v=<?= SY_VERSION ?>">
-<link rel="stylesheet" href="<?= $A ?>fonts/fonts.css?v=<?= SY_VERSION ?>" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="<?= $A ?>fonts/fonts.css?v=<?= SY_VERSION ?>"></noscript>
+<link rel="stylesheet" href="<?= $A ?>fonts/fonts.css?v=<?= SY_VERSION ?>">
 </head>
 <body class="ins-page bg-theme-desk font-serif text-theme-ink min-h-screen">
 <div class="ins-wrap">

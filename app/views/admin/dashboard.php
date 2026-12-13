@@ -54,7 +54,7 @@ $storageSummary = count($storages) > 2
       <div class="stat-value"><?= $st['todo_pending'] ?></div>
       <div class="stat-sub">总计 <?= $st['todo'] ?> 项 · 已办 <?= $st['todo_done'] ?> · 进行中 <?= $st['todo_pending'] ?><?= $st['todo_overdue'] > 0 ? ' · <span class="text-[#a93226] font-bold">超期 ' . $st['todo_overdue'] . '</span>' : ' · 超期 0' ?></div>
     </a>
-    <a class="stat-card no-underline block" href="<?= url('admin/settings') ?>#tab-storage">
+    <a class="stat-card no-underline block" href="<?= url('admin/settings', [], 'tab=storage') ?>">
       <div class="stat-card-head"><span class="stat-label">存储用量</span><i class="ph ph-database stat-card-icon"></i></div>
       <div class="stat-value"><?= e(Storage::human($usage)) ?></div>
       <div class="stat-sub dash-ellipsis" title="<?= e($parts ? implode(' · ', $parts) : '未配置存储') ?>"><?= e($storageSummary) ?></div>
@@ -145,7 +145,7 @@ $storageSummary = count($storages) > 2
     <section class="dash-col">
       <div class="admin-section-head">
         <div class="admin-section-title">存储状态<?php if (count($storages) > 3): ?> <span class="text-xs font-normal font-hand text-[#787268]">（共 <?= count($storages) ?> 个，<?= $onlineCount ?> 在线）</span><?php endif; ?></div>
-        <a href="<?= url('admin/settings') ?>#tab-storage" class="text-xs text-[#8b3a3a] hover:underline font-hand">管理存储 →</a>
+        <a href="<?= url('admin/settings', [], 'tab=storage') ?>" class="text-xs text-[#8b3a3a] hover:underline font-hand">管理存储 →</a>
       </div>
       <div class="dash-bottom-box">
         <?php if (!$storages): ?>
@@ -170,7 +170,7 @@ $storageSummary = count($storages) > 2
     <section class="dash-col">
       <div class="admin-section-head">
         <div class="admin-section-title">系统信息</div>
-        <a href="<?= url('admin/settings') ?>#tab-backup" class="text-xs text-[#8b3a3a] hover:underline font-hand">备份设置 →</a>
+        <a href="<?= url('admin/settings', [], 'tab=backup') ?>" class="text-xs text-[#8b3a3a] hover:underline font-hand">备份设置 →</a>
       </div>
       <div class="dash-bottom-box">
         <div class="dash-sys-box">

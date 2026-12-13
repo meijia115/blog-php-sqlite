@@ -7,7 +7,11 @@
  * @var array  $bindings
  * @var array  $backups
  * @var string $username
+ * @var string $tab
+ * @var string $sub
  */
+$activeTab = in_array((string) ($tab ?? 'basic'), ['basic', 'storage', 'ai', 'security', 'backup'], true) ? (string) $tab : 'basic';
+$activeSub = in_array((string) ($sub ?? 'business'), ['business', 'media'], true) ? (string) $sub : 'business';
 ?>
 <?php View::start('after'); ?>
 <!-- 实例编辑/新增 弹窗 -->
@@ -120,26 +124,26 @@
                 </div>
             </header>
 
-            <div class="tab-bar" data-tab-url="hash">
-                <button type="button" class="tab-btn active" onclick="switchTab(this,'tab-basic')">
+            <div class="tab-bar" data-tab-url="query">
+                <button type="button" class="tab-btn<?= $activeTab === 'basic' ? ' active' : '' ?>" onclick="switchTab(this,'tab-basic')">
                     <i class="ph ph-gear mr-1"></i> 基础设置
                 </button>
-                <button type="button" class="tab-btn" onclick="switchTab(this,'tab-storage')">
+                <button type="button" class="tab-btn<?= $activeTab === 'storage' ? ' active' : '' ?>" onclick="switchTab(this,'tab-storage')">
                     <i class="ph ph-database mr-1"></i> 存储设置
                 </button>
-                <button type="button" class="tab-btn" onclick="switchTab(this,'tab-ai')">
+                <button type="button" class="tab-btn<?= $activeTab === 'ai' ? ' active' : '' ?>" onclick="switchTab(this,'tab-ai')">
                     <i class="ph ph-sparkle mr-1"></i> AI 助手
                 </button>
-                <button type="button" class="tab-btn" onclick="switchTab(this,'tab-security')">
+                <button type="button" class="tab-btn<?= $activeTab === 'security' ? ' active' : '' ?>" onclick="switchTab(this,'tab-security')">
                     <i class="ph ph-lock mr-1"></i> 安全设置
                 </button>
-                <button type="button" class="tab-btn" onclick="switchTab(this,'tab-backup')">
+                <button type="button" class="tab-btn<?= $activeTab === 'backup' ? ' active' : '' ?>" onclick="switchTab(this,'tab-backup')">
                     <i class="ph ph-cloud-arrow-up mr-1"></i> 备份还原
                 </button>
             </div>
 
             <!-- Tab 1: 基础设置（统一单表单保存，不再漏存） -->
-            <div class="tab-panel active" id="tab-basic">
+            <div class="tab-panel<?= $activeTab === 'basic' ? ' active' : '' ?>" id="tab-basic">
   <form id="basic-settings-form" data-groups="basic,nav_labels,timezone,seo,url" data-dirty-hint="basic-dirty-hint" onsubmit="return saveSettings(this)">
   <input type="hidden" name="force" id="url-force" value="">
   <div class="admin-panel mb-6">
@@ -369,14 +373,14 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
 </div>
 
 <!-- Tab 2: 存储设置 -->
-            <div class="tab-panel" id="tab-storage">
+            <div class="tab-panel<?= $activeTab === 'storage' ? ' active' : '' ?>" id="tab-storage">
   <div class="sub-tab-bar">
-    <button type="button" class="sub-tab-btn active" onclick="switchSubTab(this,'subtab-business')"><i class="ph ph-folder-open mr-1"></i> 存放目录</button>
-    <button type="button" class="sub-tab-btn" onclick="switchSubTab(this,'subtab-media')"><i class="ph ph-hard-drives mr-1"></i> 存储空间</button>
+    <button type="button" class="sub-tab-btn<?= $activeSub === 'business' ? ' active' : '' ?>" onclick="switchSubTab(this,'subtab-business')"><i class="ph ph-folder-open mr-1"></i> 存放目录</button>
+    <button type="button" class="sub-tab-btn<?= $activeSub === 'media' ? ' active' : '' ?>" onclick="switchSubTab(this,'subtab-media')"><i class="ph ph-hard-drives mr-1"></i> 存储空间</button>
   </div>
 
   <!-- 子Tab 1: 存放目录（业务绑定） -->
-  <div class="sub-tab-panel active" id="subtab-business">
+  <div class="sub-tab-panel<?= $activeSub === 'business' ? ' active' : '' ?>" id="subtab-business">
     <div class="flex justify-between items-center mb-4 gap-3 flex-wrap">
       <div class="admin-section-title m-0 border-0 p-0">各业务存放目录 — 分别指定文章、相册、网盘与备份的位置</div>
       <button type="button" class="btn btn-outline btn-sm" onclick="switchToStorageSpace()"><i class="ph ph-cloud-arrow-up"></i> 管理存储空间</button>
@@ -427,7 +431,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
   </div>
 
   <!-- 子Tab 2: 存储空间（本机 / OpenList / S3） -->
-  <div class="sub-tab-panel" id="subtab-media">
+  <div class="sub-tab-panel<?= $activeSub === 'media' ? ' active' : '' ?>" id="subtab-media">
     <div class="flex justify-between items-center mb-4 gap-3 flex-wrap">
       <div class="admin-section-title m-0 border-0 p-0">已接入的存储空间（本机 / OpenList / S3）</div>
       <button type="button" class="btn btn-primary" onclick="openInstanceModal()"><i class="ph ph-plus"></i> 接入新存储空间</button>
@@ -492,7 +496,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
               $aiTagClass = $aiReady ? 'tag-green' : ($aiEnabled ? 'tag-yellow' : 'tag-gray');
               $aiTagText = $aiReady ? '已就绪' : ($aiEnabled ? '配置不完整' : '未启用');
             ?>
-            <div class="tab-panel" id="tab-ai">
+            <div class="tab-panel<?= $activeTab === 'ai' ? ' active' : '' ?>" id="tab-ai">
   <form id="ai-settings-form" data-groups="ai" data-dirty-hint="ai-dirty-hint" onsubmit="return saveSettings(this)" autocomplete="off">
   <div class="admin-panel mb-6">
     <div class="flex justify-between items-center mb-3 flex-wrap gap-3">
@@ -579,7 +583,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
 </div>
 
 <!-- Tab 4: 安全设置 -->
-            <div class="tab-panel" id="tab-security">
+            <div class="tab-panel<?= $activeTab === 'security' ? ' active' : '' ?>" id="tab-security">
   <?php
     $ipMode = (string) ($s['ip_header_mode'] ?? 'direct');
     $ipModeNames = ['direct' => '直连默认', 'cloudflare' => 'Cloudflare', 'nginx' => 'Nginx 反代', 'xff' => '多级 XFF'];
@@ -747,7 +751,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
       ? ('已启用 · ' . $bkFreqLabel . ($s['backup_frequency'] === 'manual' ? '' : ' ' . $s['backup_time']))
       : '已停用';
 ?>
-<div class="tab-panel" id="tab-backup">
+<div class="tab-panel<?= $activeTab === 'backup' ? ' active' : '' ?>" id="tab-backup">
   <div class="admin-panel mb-6">
     <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
       <div class="flex items-center gap-2 flex-wrap">
@@ -766,7 +770,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <button class="btn btn-primary btn-sm" type="button" onclick="runBackupNow(this)"><i class="ph ph-cloud-arrow-up"></i> 立即备份</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="location.hash='tab-backup';location.reload()"><i class="ph ph-arrows-clockwise"></i> 刷新</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="reloadSettingsTab('backup')"><i class="ph ph-arrows-clockwise"></i> 刷新</button>
       </div>
     </div>
     <div class="overflow-x-auto backup-table-scroll">

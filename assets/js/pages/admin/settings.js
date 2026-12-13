@@ -9,6 +9,21 @@ function toggleSecretField(btn) {
   if (icon) icon.className = show ? 'ph ph-eye-slash' : 'ph ph-eye';
 }
 
+function reloadSettingsTab(tab, sub) {
+  try {
+    var u = new URL(location.href);
+    u.searchParams.set('tab', tab || 'basic');
+    if (sub) u.searchParams.set('sub', sub);
+    else u.searchParams.delete('sub');
+    u.hash = '';
+    var target = u.toString();
+    if (target === location.href) location.reload();
+    else location.href = target;
+  } catch (e) {
+    location.reload();
+  }
+}
+
 function switchSubTab(btn, id) {
   var bar = btn && btn.parentElement;
   var scope = bar && bar.parentElement;
@@ -20,7 +35,11 @@ function switchSubTab(btn, id) {
   if (panel) panel.classList.add('active');
   if (scope.id === 'tab-storage' && window.history && window.history.replaceState) {
     try {
-      window.history.replaceState(null, '', location.pathname + location.search + '#tab-storage:' + id);
+      var u = new URL(location.href);
+      u.searchParams.set('tab', 'storage');
+      u.searchParams.set('sub', id.replace(/^subtab-/, ''));
+      u.hash = '';
+      window.history.replaceState(null, '', u.toString());
     } catch (e) {}
   }
 }
@@ -106,7 +125,7 @@ function saveInstance(test, btn) {
   apiPost(SY.api.storageSave, d).then(function (res) {
     btn.disabled = false; btn.innerHTML = old;
     showToast(res.msg);
-    if (res.ok) setTimeout(function () { location.hash = 'tab-storage:subtab-media'; location.reload(); }, 900);
+    if (res.ok) setTimeout(function () { reloadSettingsTab('storage', 'media'); }, 900);
   });
 }
 function applyInstanceStatus(card, status) {
@@ -184,7 +203,7 @@ function toggleInstance(id, status) {
   var go = function () {
     apiPost(SY.api.storageToggle, { id: id }).then(function (res) {
       showToast(res.msg);
-      if (res.ok) setTimeout(function () { location.hash = 'tab-storage:subtab-media'; location.reload(); }, 700);
+      if (res.ok) setTimeout(function () { reloadSettingsTab('storage', 'media'); }, 700);
     });
   };
   if (status === 'disabled') { go(); return; }
@@ -195,7 +214,7 @@ function deleteInstance(id) {
     if (!yes) return;
     apiPost(SY.api.storageDelete, { id: id }).then(function (res) {
       showToast(res.msg);
-      if (res.ok) setTimeout(function () { location.hash = 'tab-storage:subtab-media'; location.reload(); }, 700);
+      if (res.ok) setTimeout(function () { reloadSettingsTab('storage', 'media'); }, 700);
     });
   });
 }
@@ -819,7 +838,7 @@ function saveBackupSettings(form) {
       form.querySelectorAll('.sy-accordion.is-dirty').forEach(function (acc) {
         acc.classList.remove('is-dirty');
       });
-      setTimeout(function () { location.hash = 'tab-backup'; location.reload(); }, 700);
+      setTimeout(function () { reloadSettingsTab('backup'); }, 700);
     }
   });
   return false;
@@ -829,7 +848,7 @@ function runBackupNow(btn) {
   btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> 备份中，请稍候...';
   apiPost(SY.api.backupRun, {}).then(function (r) {
     btn.disabled = false; btn.innerHTML = old; showToast(r.msg);
-    if (r.ok) setTimeout(function () { location.hash = 'tab-backup'; location.reload(); }, 900);
+    if (r.ok) setTimeout(function () { reloadSettingsTab('backup'); }, 900);
   });
 }
 function askRestore(name) {
@@ -861,7 +880,7 @@ function afterRestore(r) {
   if (r.url) {
     setTimeout(function () { location.href = r.url; }, 2500);
   } else if (r.reload) {
-    setTimeout(function () { location.hash = 'tab-backup'; location.reload(); }, 1500);
+    setTimeout(function () { reloadSettingsTab('backup'); }, 1500);
   }
 }
 function restoreBackup(id, name) {
@@ -880,7 +899,7 @@ function restoreBackup(id, name) {
 function deleteBackup(id) {
   syConfirm({ title: '删除备份', msg: '确定删除这份备份吗？远程存储中的备份文件也会删除，无法恢复。', okText: '确定删除', danger: true }).then(function (yes) {
     if (!yes) return;
-    apiPost(SY.api.backupDelete, { id: id }).then(function (r) { showToast(r.msg); if (r.ok) setTimeout(function () { location.hash = 'tab-backup'; location.reload(); }, 600); });
+    apiPost(SY.api.backupDelete, { id: id }).then(function (r) { showToast(r.msg); if (r.ok) setTimeout(function () { reloadSettingsTab('backup'); }, 600); });
   });
 }
 function onRestoreFileChange(input) {

@@ -67,6 +67,7 @@
         var u = new URL(global.location.href);
         if (syncMode === 'query') {
           u.searchParams.set('tab', panelId.replace(/^tab-/, ''));
+          if (panelId !== 'tab-storage') u.searchParams.delete('sub');
           u.hash = '';
         } else if (syncMode === 'hash') {
           u.hash = panelId;
@@ -1187,16 +1188,25 @@
     var toc = document.getElementById('article-toc');
     if (toc) {
       var toggle = document.getElementById('article-toc-toggle');
-      if (global.innerWidth < 1080) {
-        toc.classList.add('is-collapsed');
-        if (toggle) toggle.setAttribute('aria-expanded', 'false');
-      }
+      var syncTocAria = function () {
+        if (!toggle) return;
+        var expanded = global.innerWidth < 1080
+          ? toc.classList.contains('is-expanded')
+          : !toc.classList.contains('is-collapsed');
+        toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      };
+      syncTocAria();
       if (toggle) {
         toggle.addEventListener('click', function () {
-          var collapsed = toc.classList.toggle('is-collapsed');
-          toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          if (global.innerWidth < 1080) {
+            toc.classList.toggle('is-expanded');
+          } else {
+            toc.classList.toggle('is-collapsed');
+          }
+          syncTocAria();
         });
       }
+      global.addEventListener('resize', syncTocAria);
       var links = Array.from(toc.querySelectorAll('a[data-toc-id]'));
       var targets = links.map(function (a) { return document.getElementById(a.getAttribute('data-toc-id')); }).filter(Boolean);
       links.forEach(function (a) {
@@ -1207,8 +1217,8 @@
           e.preventDefault();
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           if (global.innerWidth < 1080) {
-            toc.classList.add('is-collapsed');
-            if (toggle) toggle.setAttribute('aria-expanded', 'false');
+            toc.classList.remove('is-expanded');
+            syncTocAria();
           }
         });
       });

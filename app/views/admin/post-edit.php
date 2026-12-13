@@ -140,7 +140,7 @@ View::start('after'); ?>
       <?php if (!$aiReady): ?>
         <div class="ai-unconfigured-box">
           <p><i class="ph ph-warning-circle text-[#8b3a3a]"></i> 当前尚未启用 AI 写作助手或未配齐 API 密钥。</p>
-          <a href="<?= e(url('admin/settings')) ?>#tab-ai" target="_blank" class="btn btn-primary btn-sm"><i class="ph ph-gear"></i> 前往「系统设置 → AI 助手」配置</a>
+          <a href="<?= e(url('admin/settings', [], 'tab=ai')) ?>" target="_blank" class="btn btn-primary btn-sm"><i class="ph ph-gear"></i> 前往「系统设置 → AI 助手」配置</a>
         </div>
       <?php endif; ?>
 

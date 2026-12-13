@@ -7,12 +7,22 @@ final class SettingsController
     public static function page(): void
     {
         Auth::requireAdmin();
+        $tab = trim((string) ($_GET['tab'] ?? 'basic'));
+        if (!in_array($tab, ['basic', 'storage', 'ai', 'security', 'backup'], true)) {
+            $tab = 'basic';
+        }
+        $sub = trim((string) ($_GET['sub'] ?? 'business'));
+        if (!in_array($sub, ['business', 'media'], true)) {
+            $sub = 'business';
+        }
         $user = DB::one('SELECT username FROM ' . DB::t('users') . ' WHERE id = ?', [Auth::id()]);
         View::render('admin/settings', [
             'title'    => View::title('系统设置', true),
             'page'     => 'admin/settings',
             'active'   => 'admin/settings',
             'meta'     => FrontController::meta()['admin/settings'],
+            'tab'      => $tab,
+            'sub'      => $sub,
             's'        => Settings::all(),
             'username' => $user['username'] ?? '',
             'storages' => Storage::all(),

@@ -41,9 +41,9 @@ $fontMode = (string) setting('font_mode', 'local');
 <link rel="stylesheet" href="<?= SY_A ?>icons/phosphor.css?v=<?= SY_VERSION ?>">
 <link rel="stylesheet" href="<?= SY_A ?>css/<?= $isAdminLayout ? 'admin' : 'front' ?>.bundle.css?v=<?= SY_VERSION ?>">
 <?php if ($fontMode === 'local'): ?>
-<link rel="preload" as="style" href="<?= SY_A ?>fonts/fonts.css?v=<?= SY_VERSION ?>">
-<link rel="stylesheet" href="<?= SY_A ?>fonts/fonts.css?v=<?= SY_VERSION ?>" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="<?= SY_A ?>fonts/fonts.css?v=<?= SY_VERSION ?>"></noscript>
+<link rel="preload" as="font" type="font/woff2" href="<?= SY_A ?>fonts/ma-shan-zheng-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="<?= SY_A ?>fonts/lxgw-wenkai-400.woff2" crossorigin>
+<link rel="stylesheet" href="<?= SY_A ?>fonts/fonts.css?v=<?= SY_VERSION ?>">
 <?php elseif ($fontMode === 'cdn' && setting('font_cdn')): ?>
 <link rel="stylesheet" href="<?= e(setting('font_cdn')) ?>" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="<?= e(setting('font_cdn')) ?>"></noscript>
