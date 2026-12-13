@@ -18,12 +18,6 @@ function url(string $name, array $params = [], string $query = ''): string
     return Url::to($name, $params, $query);
 }
 
-/** 静态资源网址：asset('css/shared.css') */
-function asset(string $path = ''): string
-{
-    return App::basePath() . 'assets/' . ltrim($path, '/');
-}
-
 /** 当前 UTC 时间（数据库统一存 UTC） */
 function now(): string
 {

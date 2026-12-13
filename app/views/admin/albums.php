@@ -297,7 +297,6 @@ View::start('after'); ?>
   </div>
 
   <!-- Tab 1: 相册列表 -->
-  <?php $albumPer = 12; $albumPages = max(1, (int) ceil(count($albums) / $albumPer)); ?>
   <div class="tab-panel<?= $tab === 'album' ? ' active' : '' ?>" id="tab-album">
     <div class="admin-toolbar">
       <div class="admin-toolbar-filters">

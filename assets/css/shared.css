@@ -1380,42 +1380,6 @@ body:not(.is-admin) .section-private { display: none !important; }
 }
 
 /* -------------------------------------------------------------------
-   20. 移动端抽屉 (Mobile Drawer)
-   ------------------------------------------------------------------- */
-.hamburger-btn {
-  display: none;
-  background: none;
-  border: none;
-  color: #c4b9a8;
-  font-size: 1.6rem;
-  cursor: pointer;
-  padding: 4px;
-  transition: color var(--transition-base);
-}
-
-.hamburger-btn:hover { color: #e0d8c8; }
-
-.sidebar-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 998;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--transition-slow);
-}
-
-.sidebar-overlay.show {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.close-drawer {
-  display: none;
-}
-
-/* -------------------------------------------------------------------
    22. 印章装饰 (Seal Decorations)
    ------------------------------------------------------------------- */
 .hero-seal {
@@ -2483,25 +2447,6 @@ body:not(.is-admin) .section-private { display: none !important; }
 
 .todo-text { font-family: var(--font-hand); font-size: 0.92rem; color: var(--text-main); flex: 1; min-width: 0; word-break: break-word; }
 
-.todo-delete {
-  color: var(--text-hint);
-  cursor: pointer;
-  font-size: 0.98rem;
-  flex-shrink: 0;
-  transition: color var(--transition-base), background var(--transition-base);
-  background: none;
-  border: none;
-  padding: 4px 6px;
-  min-width: 28px;
-  min-height: 28px;
-  border-radius: var(--radius-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-.todo-delete:hover { color: #a93226; background: rgba(169, 50, 38, 0.06); }
-
 .mobile-quadrant-tabs { display: none; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
 
 .mq-tab {
@@ -2567,8 +2512,6 @@ details > summary::-webkit-details-marker { display: none; }
     box-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
   }
 
-  .hamburger-btn { display: flex; align-items: center; justify-content: center; }
-
   .sidebar nav {
     position: fixed;
     top: 0;
@@ -2591,27 +2534,6 @@ details > summary::-webkit-details-marker { display: none; }
     left: 0;
     box-shadow: 8px 0 40px rgba(0, 0, 0, 0.55);
   }
-
-  .sidebar nav .close-drawer {
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    top: 12px;
-    right: 10px;
-    width: 38px;
-    height: 38px;
-    color: #8a8070;
-    font-size: 1.3rem;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    border-radius: var(--radius-full);
-    z-index: 10;
-    transition: all var(--transition-fast);
-  }
-
-  .sidebar nav .close-drawer:hover { background: rgba(255, 255, 255, 0.08); color: #e0d8c8; }
 
   .sidebar nav ul {
     display: flex !important;
@@ -2652,8 +2574,6 @@ details > summary::-webkit-details-marker { display: none; }
     background: var(--accent-color);
     border-radius: 0 2px 2px 0;
   }
-
-  .sidebar-overlay { display: block; }
 
   .back-to-top {
     bottom: calc(18px + env(safe-area-inset-bottom, 0px));
@@ -2703,7 +2623,6 @@ details > summary::-webkit-details-marker { display: none; }
   .article-body { font-size: 1rem; line-height: 1.85; letter-spacing: 0.02em; text-align: left; }
   .article-body blockquote { padding: 0.85rem 1rem; margin: 1.35rem 0; }
   .article-body img, .sy-article-img-wrap { max-width: 100%; padding: 5px; }
-  .todo-delete { min-width: 34px; min-height: 34px; font-size: 1.08rem; }
 }
 
 /* 登录 / 解锁弹窗：手机与平板端自适应与防裁切 */

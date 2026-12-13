@@ -13,16 +13,4 @@ final class AdminController
         }
         return ['unread' => $unread];
     }
-
-    public static function page(string $name): void
-    {
-        Auth::requireAdmin();
-        $meta = FrontController::meta()[$name];
-        View::render($name, [
-            'title'  => View::title($meta['title'], true),
-            'page'   => $name,
-            'active' => $meta['active'],
-            'meta'   => $meta,
-        ], 'admin');
-    }
 }

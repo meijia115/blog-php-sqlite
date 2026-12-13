@@ -16,7 +16,6 @@ $sy = [
     ],
     'urls'      => [
         'home'   => url('home'),
-        'album'  => url('album', ['slug' => 'demo']),
         'login'   => url('api.login'),
         'logout'  => url('api.logout'),
         'admin'   => url('admin/dashboard'),
@@ -103,8 +102,8 @@ if (is_admin() && (!empty($isAdminLayout) || ($page ?? '') === 'todo')) {
 }
 ?>
 <script>window.SY = <?= json_encode($sy, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
-<?php if (!empty($meta['js_pre'])): ?><script src="<?= SY_A ?>js/pages/<?= e($page) ?>.pre.js?v=<?= SY_VERSION ?>"></script>
-<?php endif; ?>
 <script src="<?= SY_A ?>js/core.js?v=<?= SY_VERSION ?>" defer></script>
+<?php if (!empty($isAdminLayout)): ?><script src="<?= SY_A ?>js/admin-core.js?v=<?= SY_VERSION ?>" defer></script>
+<?php endif; ?>
 <?php if (!empty($meta['js'])): ?><script src="<?= SY_A ?>js/pages/<?= e($page) ?>.js?v=<?= SY_VERSION ?>" defer></script>
 <?php endif; ?>

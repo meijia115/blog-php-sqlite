@@ -39,14 +39,7 @@ $fontMode = (string) setting('font_mode', 'local');
 <?php endif; ?>
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <link rel="stylesheet" href="<?= SY_A ?>icons/phosphor.css?v=<?= SY_VERSION ?>">
-<link rel="stylesheet" href="<?= SY_A ?>css/tokens.css?v=<?= SY_VERSION ?>">
-<link rel="stylesheet" href="<?= SY_A ?>css/tailwind.css?v=<?= SY_VERSION ?>">
-<link rel="stylesheet" href="<?= SY_A ?>css/shared.css?v=<?= SY_VERSION ?>">
-<link rel="stylesheet" href="<?= SY_A ?>css/<?= $isAdminLayout ? 'admin' : 'front' ?>.css?v=<?= SY_VERSION ?>">
-<?php if (!empty($meta['css'])): ?>
-<link rel="stylesheet" href="<?= SY_A ?>css/pages/<?= e($page) ?>.css?v=<?= SY_VERSION ?>">
-<?php endif; ?>
-<link rel="stylesheet" href="<?= SY_A ?>css/tailwind-utilities.css?v=<?= SY_VERSION ?>">
+<link rel="stylesheet" href="<?= SY_A ?>css/<?= $isAdminLayout ? 'admin' : 'front' ?>.bundle.css?v=<?= SY_VERSION ?>">
 <?php if ($fontMode === 'local'): ?>
 <link rel="preload" as="style" href="<?= SY_A ?>fonts/fonts.css?v=<?= SY_VERSION ?>">
 <link rel="stylesheet" href="<?= SY_A ?>fonts/fonts.css?v=<?= SY_VERSION ?>" media="print" onload="this.media='all'">

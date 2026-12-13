@@ -74,7 +74,7 @@
         global.history.replaceState(null, '', u.toString());
       } catch (e) {}
     }
-    syUpdateBatchCounts();
+    if (global.syUpdateBatchCounts) global.syUpdateBatchCounts();
   }
 
   function findTabContainer(el) {
@@ -84,17 +84,6 @@
       p = p.parentElement;
     }
     return document;
-  }
-
-  /* -------------------------------------------------------------------
-     3. 批量全选
-     ------------------------------------------------------------------- */
-  function toggleSelectAll(cb, tableId) {
-    var table = document.getElementById(tableId);
-    if (!table) return;
-    table.querySelectorAll('tbody input[type="checkbox"]').forEach(function(c) {
-      c.checked = cb.checked;
-    });
   }
 
   /* -------------------------------------------------------------------
@@ -530,33 +519,6 @@
       });
     }
     refresh();
-  }
-
-  /* -------------------------------------------------------------------
-     10. 移动端抽屉
-     ------------------------------------------------------------------- */
-  function initMobileDrawer() {
-    var hamburger = document.querySelector('.hamburger-btn');
-    var nav = document.querySelector('.sidebar nav');
-    var overlay = document.querySelector('.sidebar-overlay');
-    if (!hamburger || !nav || !overlay) return;
-
-    var closeBtn = nav.querySelector('.close-drawer');
-
-    function open() { nav.classList.add('open'); overlay.classList.add('show'); }
-    function close() { nav.classList.remove('open'); overlay.classList.remove('show'); }
-
-    hamburger.addEventListener('click', open);
-    if (closeBtn) closeBtn.addEventListener('click', close);
-    overlay.addEventListener('click', close);
-
-    nav.addEventListener('click', function(e) {
-      var link = e.target.closest('a');
-      if (!link || !link.href || link.getAttribute('href') === '#') return;
-      e.preventDefault();
-      close();
-      setTimeout(function() { global.location.href = link.getAttribute('href'); }, 250);
-    });
   }
 
   /* -------------------------------------------------------------------
@@ -1115,70 +1077,7 @@
     }
   }
 
-  /* -------------------------------------------------------------------
-     12. 番茄钟
-     ------------------------------------------------------------------- */
-  function initPomodoro() {
-    var overlay = document.getElementById('pomodoro-overlay');
-    if (!overlay) return;
-    var timerEl = overlay.querySelector('.pomodoro-timer');
-    var phaseEl = overlay.querySelector('.pomodoro-phase');
-    var btns = overlay.querySelectorAll('.pomodoro-btn');
-    var startBtn = btns[0], resetBtn = btns[1];
-    var exitBtn = overlay.querySelector('.pomodoro-exit');
-    var WORK = 25 * 60, SHORT = 5 * 60, LONG = 15 * 60;
-    var interval = null, seconds = WORK, phase = 'work', round = 1, endAt = 0;
-    var baseTitle = document.title;
-
-    function fmt(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
-    function show() {
-      if (timerEl) timerEl.textContent = fmt(seconds);
-      if (phaseEl) phaseEl.textContent = (phase === 'work' ? '专注' : phase === 'short' ? '小憩' : '长休') + ' · 第 ' + round + ' 轮';
-      if (startBtn) startBtn.textContent = interval ? '暂停' : '开始';
-      document.title = interval ? fmt(seconds) + ' ' + (phase === 'work' ? '专注中' : '休息中') : baseTitle;
-    }
-    function chime() {
-      try {
-        var ctx = new (global.AudioContext || global.webkitAudioContext)();
-        [0, 0.35, 0.7].forEach(function (t) {
-          var o = ctx.createOscillator(), g = ctx.createGain();
-          o.frequency.value = 660; o.connect(g); g.connect(ctx.destination);
-          g.gain.setValueAtTime(0.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.3);
-          o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
-        });
-      } catch (e) {}
-    }
-    function next() {
-      chime();
-      if (phase === 'work') { phase = round % 4 === 0 ? 'long' : 'short'; seconds = phase === 'long' ? LONG : SHORT; showToast('专注完成，休息一下'); }
-      else { phase = 'work'; round++; seconds = WORK; showToast('休息结束，开始新一轮专注'); }
-      endAt = Date.now() + seconds * 1000;
-    }
-    /* 按结束时间计算剩余秒数，切到别的标签页也不会走慢 */
-    function tick() {
-      seconds = Math.max(0, Math.round((endAt - Date.now()) / 1000));
-      if (seconds === 0) next();
-      show();
-    }
-    global.startPomodoro = function () {
-      if (interval) { clearInterval(interval); interval = null; show(); return; }
-      endAt = Date.now() + seconds * 1000;
-      interval = setInterval(tick, 500);
-      show();
-    };
-    global.resetPomodoro = function () {
-      clearInterval(interval); interval = null; phase = 'work'; round = 1; seconds = WORK; show();
-    };
-    show();
-    if (startBtn) startBtn.addEventListener('click', global.startPomodoro);
-    if (resetBtn) resetBtn.addEventListener('click', global.resetPomodoro);
-    if (exitBtn) exitBtn.addEventListener('click', function () {
-      if (!interval) { overlay.classList.add('hidden'); global.resetPomodoro(); return; }
-      global.syConfirm({ title: '退出专注', msg: '正在计时，确定退出专注模式吗？', okText: '确定退出', danger: true }).then(function (yes) {
-        if (yes) { overlay.classList.add('hidden'); global.resetPomodoro(); }
-      });
-    });
-  }
+  /* 12. 番茄钟：已迁至 pages/todo.js */
 
   /* 13. 文件预览：已移到网盘详情页自己的「阅览室」脚本中 */
 
@@ -1346,7 +1245,7 @@
       if (e.key !== 'Escape') return;
       var openSel = document.querySelector('.sy-select.is-open');
       if (openSel) {
-        closeAllSelects();
+        if (global.syCloseAllSelects) global.syCloseAllSelects();
         var trig = openSel.querySelector('.sy-select-trigger');
         if (trig) trig.focus();
         return;
@@ -1385,7 +1284,6 @@
   function init() {
     restoreAdmin();
     initScrollChrome();
-    initMobileDrawer();
     initLightbox();
     initImagePlaceholders();
     initPostLightbox();
@@ -1393,10 +1291,7 @@
     initPasswordModal();
     initEncryptModal();
     initAlbumUnlockModal();
-    initPomodoro();
     initModalInteractions();
-    initAdminSelects();
-    initBatchCounters();
     initWhisperEmailSync();
 
     global.logoutAdmin = function () {
@@ -1408,211 +1303,6 @@
         });
       });
     };
-  }
-
-  function closeAllSelects(except) {
-    document.querySelectorAll('.sy-select.is-open').forEach(function (box) {
-      if (except && box === except) return;
-      box.classList.remove('is-open', 'is-right', 'is-up');
-      var t = box.querySelector('.sy-select-trigger');
-      if (t) t.setAttribute('aria-expanded', 'false');
-    });
-  }
-
-  function syncSelectBox(box) {
-    var sel = box.querySelector('select.admin-filter-select');
-    if (!sel) return;
-    var labelEl = box.querySelector('.sy-select-label');
-    var trigger = box.querySelector('.sy-select-trigger');
-    var opts = box.querySelectorAll('.sy-select-opt');
-    var curOpt = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
-    var text = curOpt ? curOpt.textContent : '';
-    if (labelEl) labelEl.textContent = text;
-    if (trigger) trigger.title = text.trim();
-    var val = sel.value;
-    opts.forEach(function (b) {
-      var active = b.getAttribute('data-value') === val;
-      b.classList.toggle('is-selected', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-  }
-
-  function sySyncSelects() {
-    document.querySelectorAll('.sy-select').forEach(syncSelectBox);
-  }
-
-  function initAdminSelects() {
-    var selects = document.querySelectorAll('select.admin-filter-select');
-    if (!selects.length) return;
-    var valueDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
-
-    selects.forEach(function (sel) {
-      if (sel.dataset.syEnhanced === '1') return;
-      sel.dataset.syEnhanced = '1';
-
-      var wrap = document.createElement('div');
-      var sizeCls = '';
-      if (sel.classList.contains('sy-select-sm')) sizeCls = ' sy-select-sm';
-      else if (sel.classList.contains('sy-select-lg') || sel.classList.contains('sy-select-wide') || sel.className.indexOf('min-w-[180px]') > -1) sizeCls = ' sy-select-lg';
-      else sizeCls = ' sy-select-md';
-      wrap.className = 'sy-select' + sizeCls;
-      sel.parentNode.insertBefore(wrap, sel);
-      wrap.appendChild(sel);
-
-      sel.classList.add('sy-select-native');
-      sel.tabIndex = -1;
-      sel.setAttribute('aria-hidden', 'true');
-
-      var trigger = document.createElement('button');
-      trigger.type = 'button';
-      trigger.className = 'sy-select-trigger';
-      trigger.setAttribute('aria-haspopup', 'listbox');
-      trigger.setAttribute('aria-expanded', 'false');
-      trigger.innerHTML = '<span class="sy-select-label"></span><i class="ph ph-caret-down sy-select-caret" aria-hidden="true"></i>';
-
-      var menu = document.createElement('div');
-      menu.className = 'sy-select-menu';
-      menu.setAttribute('role', 'listbox');
-
-      function setNativeValue(v) {
-        if (valueDesc && valueDesc.set) valueDesc.set.call(sel, v);
-        else sel.value = v;
-      }
-
-      function rebuildOptions() {
-        menu.innerHTML = '';
-        Array.prototype.forEach.call(sel.options, function (opt) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'sy-select-opt';
-          btn.setAttribute('role', 'option');
-          btn.setAttribute('data-value', opt.value);
-          if (opt.disabled) btn.disabled = true;
-          btn.innerHTML = '<span class="sy-select-opt-text"></span><i class="ph ph-check sy-select-check" aria-hidden="true"></i>';
-          btn.querySelector('.sy-select-opt-text').textContent = opt.textContent;
-          btn.addEventListener('click', function () {
-            if (opt.disabled) return;
-            var changed = sel.value !== opt.value;
-            closeAllSelects();
-            if (changed) {
-              setNativeValue(opt.value);
-              syncSelectBox(wrap);
-              sel.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-          });
-          menu.appendChild(btn);
-        });
-        syncSelectBox(wrap);
-      }
-
-      function openMenu(focusSelected) {
-        closeAllSelects(wrap);
-        wrap.classList.remove('is-right', 'is-up');
-        wrap.classList.add('is-open');
-        trigger.setAttribute('aria-expanded', 'true');
-        var rect = menu.getBoundingClientRect();
-        var trigRect = trigger.getBoundingClientRect();
-        if (rect.right > global.innerWidth - 12) wrap.classList.add('is-right');
-        if (trigRect.bottom + menu.offsetHeight + 12 > global.innerHeight && trigRect.top > menu.offsetHeight + 12) {
-          wrap.classList.add('is-up');
-        }
-        if (focusSelected) {
-          var target = menu.querySelector('.sy-select-opt.is-selected') || menu.querySelector('.sy-select-opt:not(:disabled)');
-          if (target) target.focus();
-        }
-      }
-
-      trigger.addEventListener('click', function () {
-        if (wrap.classList.contains('is-open')) closeAllSelects();
-        else openMenu(false);
-      });
-
-      trigger.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (wrap.classList.contains('is-open')) closeAllSelects();
-          else openMenu(true);
-        }
-      });
-
-      menu.addEventListener('keydown', function (e) {
-        var opts = Array.prototype.slice.call(menu.querySelectorAll('.sy-select-opt:not(:disabled)'));
-        if (!opts.length) return;
-        var idx = opts.indexOf(document.activeElement);
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          opts[(idx + 1) % opts.length].focus();
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          opts[(idx - 1 + opts.length) % opts.length].focus();
-        } else if (e.key === 'Home') {
-          e.preventDefault();
-          opts[0].focus();
-        } else if (e.key === 'End') {
-          e.preventDefault();
-          opts[opts.length - 1].focus();
-        } else if (e.key === 'Tab') {
-          closeAllSelects();
-        }
-      });
-
-      if (valueDesc && valueDesc.configurable) {
-        Object.defineProperty(sel, 'value', {
-          configurable: true,
-          get: function () { return valueDesc.get.call(sel); },
-          set: function (v) {
-            valueDesc.set.call(sel, v);
-            syncSelectBox(wrap);
-          }
-        });
-      }
-      sel.addEventListener('change', function () { syncSelectBox(wrap); });
-      if (sel.form) {
-        sel.form.addEventListener('reset', function () { setTimeout(function () { syncSelectBox(wrap); }, 0); });
-      }
-
-      wrap.appendChild(trigger);
-      wrap.appendChild(menu);
-      rebuildOptions();
-    });
-
-    document.addEventListener('click', function (e) {
-      if (!e.target.closest('.sy-select')) closeAllSelects();
-    });
-  }
-
-  function syUpdateBatchCounts() {
-    document.querySelectorAll('.batch-bar').forEach(function (bar) {
-      var scope = bar.closest('.tab-panel') || bar.parentElement;
-      if (!scope) return;
-      var boxes = Array.prototype.filter.call(
-        scope.querySelectorAll('tbody input[type="checkbox"], .photo-checkbox, .cover-checkbox, .msg-checkbox'),
-        function (cb) { return !cb.closest('.batch-bar') && cb.offsetParent !== null; }
-      );
-      var checkedCount = boxes.filter(function (cb) { return cb.checked; }).length;
-      var sel = bar.querySelector('.batch-selected');
-      if (!sel) {
-        sel = document.createElement('span');
-        sel.className = 'batch-selected';
-        var cnt = bar.querySelector('.batch-count, #album-count-text');
-        if (cnt && cnt.parentNode) cnt.parentNode.insertBefore(sel, cnt.nextSibling);
-        else bar.appendChild(sel);
-      }
-      sel.textContent = checkedCount > 0 ? ('· 已选 ' + checkedCount + ' 项') : '';
-      var master = bar.querySelector('input[type="checkbox"]');
-      if (master) master.checked = boxes.length > 0 && checkedCount === boxes.length;
-    });
-  }
-
-  function initBatchCounters() {
-    document.addEventListener('change', function (e) {
-      var cb = e.target;
-      if (!cb || cb.type !== 'checkbox') return;
-      if (cb.closest('.batch-bar') || cb.closest('.admin-table') || cb.classList.contains('photo-checkbox') || cb.classList.contains('cover-checkbox') || cb.classList.contains('msg-checkbox')) {
-        setTimeout(syUpdateBatchCounts, 0);
-      }
-    });
-    syUpdateBatchCounts();
   }
 
   function escHtml(s) {
@@ -1634,9 +1324,6 @@
   global.showToast = showToast;
   global.apiPost = apiPost;
   global.switchTab = switchTab;
-  global.toggleSelectAll = toggleSelectAll;
-  global.syUpdateBatchCounts = syUpdateBatchCounts;
-  global.sySyncSelects = sySyncSelects;
   global.syConfirm = syConfirm;
   global.syPrompt = syPrompt;
   global.escHtml = escHtml;

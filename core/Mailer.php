@@ -384,7 +384,7 @@ final class Mailer
 
     private static function siteBase(): string
     {
-        return (Request::isHttps() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        return Seo::origin();
     }
 
     private static function sealChar(string $site): string

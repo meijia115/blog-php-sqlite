@@ -50,7 +50,7 @@ View::start('after'); ?>
       <input type="text" class="form-input" id="modal-img-alt" placeholder="如：秋日午后的书桌（留空则直接插图）">
     </div>
 
-    <div id="img-pane-local" class="img-modal-pane">
+    <div id="img-pane-local">
       <div class="stat-card mb-3 p-card">
         <h4 class="font-serif font-bold text-sm mb-2">从电脑上传（自动存入文章目录并插入）</h4>
         <div class="upload-zone border-2 border-dashed border-[#dcd3b2] rounded p-4 text-center cursor-pointer" onclick="document.getElementById('modal-img-input').click()">
@@ -72,7 +72,7 @@ View::start('after'); ?>
       </div>
     </div>
 
-    <div id="img-pane-album" class="img-modal-pane hidden">
+    <div id="img-pane-album" class="hidden">
       <div class="flex items-center gap-2 mb-3 flex-wrap">
         <label class="text-sm font-serif text-[#5d5d5d]">选择相册：</label>
         <select class="form-input flex-1 min-w-[180px]" id="modal-album-select" onchange="loadPostMediaAlbums(this.value)"></select>
@@ -81,7 +81,7 @@ View::start('after'); ?>
       <p class="text-xs editor-hint-text font-hand mt-2" id="modal-album-hint">点击照片即可直接插入正文光标处；带锁图标表示来自私有或加密相册。</p>
     </div>
 
-    <div id="img-pane-drive" class="img-modal-pane hidden">
+    <div id="img-pane-drive" class="hidden">
       <div class="flex gap-2 mb-3 flex-wrap">
         <select class="form-input post-drive-type-sel" id="modal-drive-type" onchange="loadPostMediaDrive()">
           <option value="all">全部类型</option>

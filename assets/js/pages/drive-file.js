@@ -31,12 +31,6 @@
 
   function el(id) { return document.getElementById(id); }
 
-  function escapeHtml(s) {
-    var d = document.createElement('div');
-    d.textContent = s == null ? '' : String(s);
-    return d.innerHTML;
-  }
-
   function isDarkMode(mode) {
     return mode === 'image' || mode === 'video';
   }
@@ -172,15 +166,15 @@
     var html = '';
     (extraBtns || []).forEach(function (b) {
       if (b.href) {
-        html += '<a class="pv-btn' + (b.cls ? ' ' + b.cls : '') + '" href="' + escapeHtml(b.href) + '" target="_blank" rel="noopener" title="' + escapeHtml(b.title || b.label) + '"><i class="ph ' + escapeHtml(b.icon) + '"></i><span class="pv-btn-label">' + escapeHtml(b.label) + '</span></a>';
+        html += '<a class="pv-btn' + (b.cls ? ' ' + b.cls : '') + '" href="' + escHtml(b.href) + '" target="_blank" rel="noopener" title="' + escHtml(b.title || b.label) + '"><i class="ph ' + escHtml(b.icon) + '"></i><span class="pv-btn-label">' + escHtml(b.label) + '</span></a>';
       } else {
-        html += '<button type="button" class="pv-btn' + (b.cls ? ' ' + b.cls : '') + '" id="' + escapeHtml(b.id || '') + '" title="' + escapeHtml(b.title || b.label) + '"><i class="ph ' + escapeHtml(b.icon) + '"></i><span class="pv-btn-label">' + escapeHtml(b.label) + '</span></button>';
+        html += '<button type="button" class="pv-btn' + (b.cls ? ' ' + b.cls : '') + '" id="' + escHtml(b.id || '') + '" title="' + escHtml(b.title || b.label) + '"><i class="ph ' + escHtml(b.icon) + '"></i><span class="pv-btn-label">' + escHtml(b.label) + '</span></button>';
       }
     });
     if (playlist.length > 1) {
       html += '<button type="button" class="pv-btn' + (sidebarOpen ? ' is-active' : '') + '" id="pv-toggle-sidebar" title="展开/收起同卷选集"><i class="ph ph-playlist"></i><span class="pv-btn-label">选集 (' + (currentIndex + 1) + '/' + playlist.length + ')</span></button>';
     }
-    html += '<a class="pv-btn pv-btn-accent" href="' + escapeHtml(item.dl_url) + '" title="下载文件"><i class="ph ph-download-simple"></i><span class="pv-btn-label">下载</span></a>';
+    html += '<a class="pv-btn pv-btn-accent" href="' + escHtml(item.dl_url) + '" title="下载文件"><i class="ph ph-download-simple"></i><span class="pv-btn-label">下载</span></a>';
     html += '<button type="button" class="pv-btn pv-btn-close" onclick="closePreview()" title="关闭 (Esc)" aria-label="关闭"><i class="ph ph-x"></i></button>';
     bar.innerHTML = html;
 
@@ -333,9 +327,9 @@
     box.innerHTML =
       '<div class="viewer-fallback-card">' +
       '<i class="ph ph-file-dashed"></i>' +
-      '<h4>' + escapeHtml(title) + '</h4>' +
-      '<p>' + escapeHtml(desc) + '</p>' +
-      '<a class="btn-download" href="' + escapeHtml(dlUrl) + '"><i class="ph ph-download-simple"></i> 取阅下载</a>' +
+      '<h4>' + escHtml(title) + '</h4>' +
+      '<p>' + escHtml(desc) + '</p>' +
+      '<a class="btn-download" href="' + escHtml(dlUrl) + '"><i class="ph ph-download-simple"></i> 取阅下载</a>' +
       '</div>';
   }
 
@@ -385,7 +379,7 @@
           }
         }
       ]);
-      box.innerHTML = '<div class="viewer-image-wrap" id="viewer-image-wrap"><img class="viewer-img" src="' + escapeHtml(item.url) + '" alt=""></div>';
+      box.innerHTML = '<div class="viewer-image-wrap" id="viewer-image-wrap"><img class="viewer-img" src="' + escHtml(item.url) + '" alt=""></div>';
       var img = box.querySelector('img');
       if (img) {
         img.alt = item.name;
@@ -403,11 +397,11 @@
       ]);
       box.innerHTML =
         '<div class="viewer-video-wrap" id="viewer-video-wrap">' +
-        '<video id="viewer-video" controls autoplay playsinline src="' + escapeHtml(item.url) + '"></video>' +
+        '<video id="viewer-video" controls autoplay playsinline src="' + escHtml(item.url) + '"></video>' +
         '<div class="viewer-media-error hidden" id="viewer-video-error">' +
         '<i class="ph ph-film-strip"></i>' +
         '<p>当前浏览器无法解码此视频格式或编码（如 MKV / HEVC），建议直接下载后使用本地播放器观看。</p>' +
-        '<a class="btn-download" href="' + escapeHtml(item.dl_url) + '"><i class="ph ph-download-simple"></i> 取阅下载</a>' +
+        '<a class="btn-download" href="' + escHtml(item.dl_url) + '"><i class="ph ph-download-simple"></i> 取阅下载</a>' +
         '</div></div>';
       var vid = el('viewer-video');
       var errEl = el('viewer-video-error');
@@ -429,8 +423,8 @@
         '  <div class="viewer-audio-deck">' +
         '    <div class="vinyl-disc"></div>' +
         '    <h4 class="viewer-audio-title" id="pv-audio-title"></h4>' +
-        '    <p class="viewer-audio-sub">' + escapeHtml(item.size_human) + '</p>' +
-        '    <audio id="viewer-audio" controls autoplay src="' + escapeHtml(item.url) + '"></audio>' +
+        '    <p class="viewer-audio-sub">' + escHtml(item.size_human) + '</p>' +
+        '    <audio id="viewer-audio" controls autoplay src="' + escHtml(item.url) + '"></audio>' +
         (playlist.length > 1
           ? '<div class="viewer-audio-nav">' +
             '<button type="button" class="pv-btn" id="pv-audio-prev"' + (hasPrev ? '' : ' disabled') + '><i class="ph ph-skip-back"></i> 上一首</button>' +
@@ -543,7 +537,7 @@
       renderToolbar(item, [
         { href: item.url, icon: 'ph-arrow-square-out', label: '新标签页打开' }
       ]);
-      box.innerHTML = '<iframe class="viewer-frame" title="PDF 预览" src="' + escapeHtml(item.url) + '"></iframe>';
+      box.innerHTML = '<iframe class="viewer-frame" title="PDF 预览" src="' + escHtml(item.url) + '"></iframe>';
       return;
     }
 
@@ -726,7 +720,7 @@
           extra.push({ id: 'pv-office-local', icon: 'ph-file-text', label: '本地解析', onClick: loadLocalOffice });
         }
         renderToolbar(item, extra);
-        box.innerHTML = '<iframe class="viewer-frame" title="Office Online 预览" src="' + escapeHtml(item.office_url) + '"></iframe>';
+        box.innerHTML = '<iframe class="viewer-frame" title="Office Online 预览" src="' + escHtml(item.office_url) + '"></iframe>';
       } else {
         renderToolbar(item, []);
         loadLocalOffice();

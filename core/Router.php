@@ -45,14 +45,6 @@ final class Router
         }
     }
 
-    /** 只登记路由名（不注册匹配） */
-    public static function name(string $name, string $path): void
-    {
-        if (!isset(self::$names[$name])) {
-            self::$names[$name] = $path;
-        }
-    }
-
     /** 全部路由名 => 内部路径 */
     public static function names(): array
     {

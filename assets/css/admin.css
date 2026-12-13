@@ -182,8 +182,7 @@ body.is-admin .reading-progress { display: none !important; }
 
 .admin-filter-select.sy-select-sm { width: 116px; min-width: 116px; }
 .admin-filter-select.sy-select-md { width: 148px; min-width: 148px; }
-.admin-filter-select.sy-select-lg,
-.admin-filter-select.sy-select-wide { width: 188px; min-width: 188px; }
+.admin-filter-select.sy-select-lg { width: 188px; min-width: 188px; }
 
 /* 自定义宣纸下拉菜单（固定宽度分档，展开菜单保持完整宽度） */
 .sy-select {
@@ -240,8 +239,7 @@ body.is-admin .reading-progress { display: none !important; }
   max-width: 148px;
 }
 
-.sy-select-lg .sy-select-trigger,
-.sy-select-wide .sy-select-trigger {
+.sy-select-lg .sy-select-trigger {
   width: 188px;
   min-width: 188px;
   max-width: 188px;
@@ -788,6 +786,8 @@ body.is-admin .tab-btn { text-decoration: none; display: inline-flex; align-item
 .info-box { background: rgba(74,107,101,0.05); border: 1px solid rgba(74,107,101,0.12); }
 .col-full { grid-column: 1 / -1; }
 .drag-over { border-color: var(--accent-color) !important; background: rgba(139,58,58,0.04) !important; }
+.upload-zone-hover { transition: all 0.2s; }
+.upload-zone-hover:hover { border-color: #8b3a3a; background: rgba(139,58,58,0.03); }
 .upload-queue { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: .4rem; }
 .upload-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .45rem .7rem; background: #fff; border: 1px solid var(--line-color); font-size: .8rem; overflow: hidden; }
 .upload-name { position: relative; z-index: 1; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-hand); }

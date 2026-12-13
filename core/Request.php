@@ -216,11 +216,6 @@ final class Request
         return true;
     }
 
-    public static function post(string $key, $default = null)
-    {
-        return $_POST[$key] ?? $default;
-    }
-
     public static function str(string $key, string $default = ''): string
     {
         $v = $_POST[$key] ?? $default;

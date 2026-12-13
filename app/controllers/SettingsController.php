@@ -333,6 +333,9 @@ final class SettingsController
         }
         DB::update('users', ['password_hash' => password_hash($new, PASSWORD_DEFAULT), 'remember_token' => null, 'updated_at' => now()], 'id = ?', [$user['id']]);
         Auth::logout();
+        foreach (glob(SY_DATA . '/sessions/sess_*') ?: [] as $sf) {
+            @unlink($sf);
+        }
         Api::ok(['url' => url('home', [], 'login=1')], '密码已修改，请用新密码重新登录');
     }
 

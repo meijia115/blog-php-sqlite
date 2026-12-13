@@ -15,7 +15,7 @@ final class LocalDriver implements StorageInterface
     public function __construct(array $cfg, string $root)
     {
         $rel = StoragePath::clean($root === '' ? '/uploads/' : $root);
-        if ($rel === '/' || preg_match('#^/(core|app|data|assets|tools)(/|$)#', $rel)) {
+        if ($rel === '/' || preg_match('#^/(core|app|data|assets|tools)(/|$)#i', $rel)) {
             throw new RuntimeException('本机存储的根目录不能是网站根目录或程序目录，建议使用 /uploads/');
         }
         $this->base = SY_ROOT . $rel;

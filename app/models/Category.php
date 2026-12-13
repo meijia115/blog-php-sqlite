@@ -25,16 +25,6 @@ final class Category
         return DB::one('SELECT * FROM ' . DB::t('categories') . ' WHERE type = ? AND slug = ?', [$type, $slug]);
     }
 
-    /** id => 名称 */
-    public static function names(string $type): array
-    {
-        $out = [];
-        foreach (self::list($type) as $c) {
-            $out[(int) $c['id']] = $c['name'];
-        }
-        return $out;
-    }
-
     /** 生成唯一英文标识（留空时自动生成，保留可见输入框方便微调） */
     public static function autoSlug(string $type, string $name, int $ignoreId = 0): string
     {

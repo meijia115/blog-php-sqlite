@@ -23,7 +23,6 @@ $statusOptions = [
     'spam'     => '垃圾（' . (int) ($statusCounts['spam'] ?? 0) . '）',
 ];
 $hasFilter = $f !== 'all' || $q !== '';
-$hostLines = array_values(array_filter(array_map('trim', explode("\n", (string) $s['host_message'])), 'strlen'));
 View::start('after'); ?>
 <!-- 博主寄语编辑弹窗 -->
 <div class="modal-overlay" id="host-message-modal">

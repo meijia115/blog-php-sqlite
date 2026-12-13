@@ -12,7 +12,6 @@ include SY_ROOT . '/app/views/partials/head.php';
 <?= View::section('before') ?>
 <div class="book-container book-shadow">
 <?php View::partial('admin-chrome', ['active' => $active, 'unread' => (int) ($chrome['unread'] ?? 0)]); ?>
-<div class="sidebar-overlay"></div>
 <?= $content ?>
 </div>
 <?= View::section('after') ?>

@@ -827,4 +827,71 @@
     }
     hidePopover(true);
   });
+
+  function initPomodoro() {
+    var overlay = document.getElementById('pomodoro-overlay');
+    if (!overlay) return;
+    var timerEl = overlay.querySelector('.pomodoro-timer');
+    var phaseEl = overlay.querySelector('.pomodoro-phase');
+    var btns = overlay.querySelectorAll('.pomodoro-btn');
+    var startBtn = btns[0], resetBtn = btns[1];
+    var exitBtn = overlay.querySelector('.pomodoro-exit');
+    var WORK = 25 * 60, SHORT = 5 * 60, LONG = 15 * 60;
+    var interval = null, seconds = WORK, phase = 'work', round = 1, endAt = 0;
+    var baseTitle = document.title;
+
+    function fmt(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
+    function show() {
+      if (timerEl) timerEl.textContent = fmt(seconds);
+      if (phaseEl) phaseEl.textContent = (phase === 'work' ? '专注' : phase === 'short' ? '小憩' : '长休') + ' · 第 ' + round + ' 轮';
+      if (startBtn) startBtn.textContent = interval ? '暂停' : '开始';
+      document.title = interval ? fmt(seconds) + ' ' + (phase === 'work' ? '专注中' : '休息中') : baseTitle;
+    }
+    function chime() {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.35, 0.7].forEach(function (t) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = 660; o.connect(g); g.connect(ctx.destination);
+          g.gain.setValueAtTime(0.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.3);
+          o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
+        });
+      } catch (e) {}
+    }
+    function next() {
+      chime();
+      if (phase === 'work') { phase = round % 4 === 0 ? 'long' : 'short'; seconds = phase === 'long' ? LONG : SHORT; showToastMsg('专注完成，休息一下'); }
+      else { phase = 'work'; round++; seconds = WORK; showToastMsg('休息结束，开始新一轮专注'); }
+      endAt = Date.now() + seconds * 1000;
+    }
+    function tick() {
+      seconds = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      if (seconds === 0) next();
+      show();
+    }
+    window.startPomodoro = function () {
+      if (interval) { clearInterval(interval); interval = null; show(); return; }
+      endAt = Date.now() + seconds * 1000;
+      interval = setInterval(tick, 500);
+      show();
+    };
+    window.resetPomodoro = function () {
+      clearInterval(interval); interval = null; phase = 'work'; round = 1; seconds = WORK; show();
+    };
+    show();
+    if (startBtn) startBtn.addEventListener('click', window.startPomodoro);
+    if (resetBtn) resetBtn.addEventListener('click', window.resetPomodoro);
+    if (exitBtn) exitBtn.addEventListener('click', function () {
+      if (!interval) { overlay.classList.add('hidden'); window.resetPomodoro(); return; }
+      window.syConfirm({ title: '退出专注', msg: '正在计时，确定退出专注模式吗？', okText: '确定退出', danger: true }).then(function (yes) {
+        if (yes) { overlay.classList.add('hidden'); window.resetPomodoro(); }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPomodoro);
+  } else {
+    initPomodoro();
+  }
 })();
