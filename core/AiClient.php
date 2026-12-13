@@ -83,14 +83,23 @@ final class AiClient
         return true;
     }
 
-    /** 校验基础地址是否合法且指向公网 HTTP/HTTPS 目标 */
+    /** 校验基础地址是否合法且指向公网 HTTP/HTTPS 目标（开启 allow_private_outbound 时允许内网/本地代理地址） */
     public static function validateBaseUrl(string $url): ?string
     {
         if ($url === '') {
             return null;
         }
-        if (!preg_match('#^https?://#i', $url) || filter_var($url, FILTER_VALIDATE_URL) === false) {
+        if (!preg_match('#^https?://#i', $url) || strpos($url, '\\') !== false || filter_var($url, FILTER_VALIDATE_URL) === false) {
             return 'Base URL 格式无效，请填写以 http:// 或 https:// 开头的完整地址';
+        }
+        $p = parse_url($url);
+        $scheme = strtolower((string) ($p['scheme'] ?? ''));
+        $host = trim((string) ($p['host'] ?? ''), '[]');
+        if (($scheme !== 'http' && $scheme !== 'https') || $host === '' || isset($p['user']) || isset($p['pass'])) {
+            return 'Base URL 缺少有效主机名或包含不允许的认证片段';
+        }
+        if (Http::allowPrivateOutbound()) {
+            return null;
         }
         try {
             Http::assertPublicUrl($url);
@@ -100,18 +109,16 @@ final class AiClient
         return null;
     }
 
-    /** 校验目标公网地址并固定解析 IP 后发送 POST JSON 请求 */
+    /** 发送 POST JSON 请求（由 Http::request 内部统一完成公网校验与多 IP 绑定） */
     private static function postJson(string $url, array $headers, string $payload, int $timeout): array
     {
-        $safe = Http::assertPublicUrl($url);
-        return Http::request('POST', $url, $headers, $payload, $timeout, null, $safe['curl_opts']);
+        return Http::request('POST', $url, $headers, $payload, $timeout);
     }
 
-    /** 校验目标公网地址并固定解析 IP 后发送 GET JSON 请求 */
+    /** 发送 GET JSON 请求（由 Http::request 内部统一完成公网校验与多 IP 绑定） */
     private static function getJson(string $url, array $headers, int $timeout = 20): array
     {
-        $safe = Http::assertPublicUrl($url);
-        return Http::request('GET', $url, $headers, '', $timeout, null, $safe['curl_opts']);
+        return Http::request('GET', $url, $headers, null, $timeout);
     }
 
     /** 自动拉取当前服务商可用模型列表（支持 Gemini / Cloudflare / OpenAI 兼容） */
@@ -230,7 +237,7 @@ final class AiClient
                 '请仅回复：连接正常',
                 $cfg,
                 0.1,
-                25
+                35
             );
             $preview = mb_substr(trim($reply), 0, 60, 'UTF-8');
             return [

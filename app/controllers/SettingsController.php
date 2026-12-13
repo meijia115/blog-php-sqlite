@@ -279,7 +279,7 @@ final class SettingsController
             Api::fail($urlErr);
         }
         session_write_close();
-        @set_time_limit(45);
+        @set_time_limit(50);
         $res = AiClient::test($cfg);
         if (!$res['ok']) {
             Api::fail($res['msg']);

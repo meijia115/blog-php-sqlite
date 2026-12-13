@@ -58,15 +58,15 @@ final class Http
         return true;
     }
 
-    /** 检查目标域名/IP（含 IPv4 / IPv6）是否全部解析为公网地址，并返回固定解析 IP 防 DNS 重绑定 */
-    public static function resolvePublicIp(string $host): ?string
+    /** 检查目标域名/IP（含 IPv4 / IPv6）是否全部解析为公网地址，并返回去重后的全部公网 IP（IPv4 优先，其次 IPv6） */
+    public static function resolvePublicIps(string $host): array
     {
         $host = trim($host, "[] \t\r\n");
         if ($host === '') {
-            return null;
+            return [];
         }
         if (filter_var($host, FILTER_VALIDATE_IP)) {
-            return self::isPublicIp($host) ? $host : null;
+            return self::isPublicIp($host) ? [$host] : [];
         }
         $v4 = [];
         $v6 = [];
@@ -85,25 +85,52 @@ final class Http
         if (!$v4 && !$v6) {
             $v4 = @gethostbynamel($host) ?: [];
         }
-        $all = array_merge($v4, $v6);
+        $all = array_values(array_unique(array_merge($v4, $v6)));
         if (!$all) {
-            return null;
+            return [];
         }
         foreach ($all as $ip) {
             if (!self::isPublicIp($ip)) {
-                return null;
+                return [];
             }
         }
-        return $v4 ? $v4[0] : $v6[0];
+        return $all;
     }
 
-    public static function pinOpt(string $host, int $port, string $ip): array
+    /** 检查目标域名/IP（含 IPv4 / IPv6）是否全部解析为公网地址，并返回固定解析 IP 防 DNS 重绑定 */
+    public static function resolvePublicIp(string $host): ?string
+    {
+        return self::resolvePublicIps($host)[0] ?? null;
+    }
+
+    /** 构造 CURLOPT_RESOLVE 选项（兼容单 IP 与 IP 数组；libcurl 7.59+ 传入逗号分隔多 IP 支持故障转移） */
+    public static function pinOpt(string $host, int $port, $ips): array
     {
         $cleanHost = trim($host, '[]');
         if ($cleanHost === '' || filter_var($cleanHost, FILTER_VALIDATE_IP) || !defined('CURLOPT_RESOLVE')) {
             return [];
         }
-        return [CURLOPT_RESOLVE => ["{$cleanHost}:{$port}:{$ip}"]];
+        $candidates = is_array($ips) ? $ips : [$ips];
+        $formatted = [];
+        foreach ($candidates as $rawIp) {
+            if (!is_string($rawIp) && !is_int($rawIp)) {
+                continue;
+            }
+            $ip = trim((string) $rawIp, "[] \t\r\n");
+            if ($ip === '' || filter_var($ip, FILTER_VALIDATE_IP) === false || !self::isPublicIp($ip)) {
+                continue;
+            }
+            $entry = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? "[{$ip}]" : $ip;
+            if (!in_array($entry, $formatted, true)) {
+                $formatted[] = $entry;
+            }
+        }
+        if (!$formatted) {
+            return [];
+        }
+        $multiSupported = function_exists('curl_version') && ((curl_version()['version_number'] ?? 0) >= 0x073b00);
+        $addrList = $multiSupported ? implode(',', $formatted) : $formatted[0];
+        return [CURLOPT_RESOLVE => ["{$cleanHost}:{$port}:{$addrList}"]];
     }
 
     /** 校验外部 URL 必须为合法 HTTP/HTTPS 且全部解析为公网地址 */
@@ -119,8 +146,8 @@ final class Http
             throw new RuntimeException('网址缺少有效主机名或包含不允许的认证片段');
         }
         $port = isset($p['port']) ? (int) $p['port'] : ($scheme === 'https' ? 443 : 80);
-        $ip = self::resolvePublicIp($host);
-        if ($ip === null) {
+        $ips = self::resolvePublicIps($host);
+        if (!$ips) {
             throw new RuntimeException('出于安全限制，禁止访问本机回环、内网或保留地址');
         }
         return [
@@ -128,8 +155,9 @@ final class Http
             'scheme'    => $scheme,
             'host'      => $host,
             'port'      => $port,
-            'ip'        => $ip,
-            'curl_opts' => self::pinOpt($host, $port, $ip),
+            'ip'        => $ips[0],
+            'ips'       => $ips,
+            'curl_opts' => self::pinOpt($host, $port, $ips),
         ];
     }
 
@@ -143,7 +171,7 @@ final class Http
         return $opts;
     }
 
-    private static function allowPrivateOutbound(): bool
+    public static function allowPrivateOutbound(): bool
     {
         return class_exists('App', false) && (bool) App::config('allow_private_outbound', false);
     }

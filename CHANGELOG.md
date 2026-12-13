@@ -1,5 +1,18 @@
 # 更新记录
 
+## v1.2.16（公开文章插图正则修复、外联多 IP 稳定性优化与文档精简）
+- **公开文章插图详情页 500 报错修复**：
+  - 修复 `app/models/Post.php` 中 `Post::rewritePublicAttachmentImages()` 两条 `#...#i` 正则内字符集 `[?#]`、`[&#]` 未转义分隔符 `#` 导致的 PCRE 编译报错，统一转义为 `\#`。
+- **外联 HTTP 与 Google Gemini AI 连接稳定性优化**：
+  - `core/storage/Http.php` 新增 `resolvePublicIps()`（保持严格公网校验与防 SSRF，IPv4 优先返回去重后的全部公网 IP），并保留 `resolvePublicIp()` 向后兼容。
+  - 升级 `Http::pinOpt()` 兼容单 IP 与 IP 数组，在 libcurl 7.59+ 环境下将合法公网 IP（IPv6 自动包裹 `[...]`）以逗号拼接写入 `CURLOPT_RESOLVE` 恢复故障转移，旧版自动回退单 IP；`assertPublicUrl()` 同步返回 `'ips'` 与多 IP `curl_opts`，`allowPrivateOutbound()` 调整为 `public static`。
+  - `AiClient::postJson()`、`AiClient::getJson()` 与 `Auth::postTurnstileInfo()` 移除重复手动 `assertPublicUrl()`，交由 `Http::request()` 统一校验并尊重 `allow_private_outbound`；`AiClient::validateBaseUrl()` 在开启 `allow_private_outbound` 时允许内网/本地代理地址（仍拦截反斜杠与内置账号密码）。
+  - `AiClient::test()` 超时放宽至 `35` 秒，`SettingsController::aiTest()` 放宽至 `@set_time_limit(50)`，改善思考链模型冷启动体验。
+- **文档精简与版本同步**：
+  - 精简重写 `README.md`，移除空截图占位与大表格，补充可直接复制的 Cloudflare 官方回源 IPv4/IPv6 网段及 AI 代理配置说明，并升级 `SY_VERSION` 至 `1.2.16`。
+- **系统宋体跨平台回退优化**：
+  - 更新 `assets/css/tokens.css` 的 `--font-serif` 为 `'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Source Han Serif CN', 'SimSun', 'LXGW WenKai Screen', serif`，让无内置宋体的 Android 与 Linux 设备优先命中系统思源宋体，缺失时优雅回退至本地已加载的霞鹜文楷，并同步重建 `front.bundle.css` 与 `admin.bundle.css`。
+
 ## v1.2.15（字体体系收口统一与 Caddy v2 配置修复）
 - **移除思源宋体并固化系统宋体栈**：
   - 删除不再使用的 `assets/fonts/noto-serif-sc-400.woff2`，精简 `assets/fonts/fonts.css` 仅保留 `LXGW WenKai Screen` 与 `Ma Shan Zheng` 两段并将 `font-display` 调整为 `fallback`。

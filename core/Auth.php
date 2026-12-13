@@ -236,11 +236,10 @@ final class Auth
         $body = http_build_query($payload, '', '&', PHP_QUERY_RFC3986);
         if (function_exists('curl_init')) {
             try {
-                $safe = Http::assertPublicUrl($url);
                 $r = Http::request('POST', $url, [
                     'Content-Type' => 'application/x-www-form-urlencoded',
                     'Accept'       => 'application/json',
-                ], $body, 8, null, $safe['curl_opts'] + [CURLOPT_CONNECTTIMEOUT => 6]);
+                ], $body, 8, null, [CURLOPT_CONNECTTIMEOUT => 6]);
                 $ok = $r['status'] >= 200 && $r['status'] < 500;
                 return ['body' => $ok ? $r['body'] : null, 'code' => $r['status'], 'error' => ''];
             } catch (Throwable $e) {
