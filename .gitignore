@@ -13,6 +13,9 @@
 !/uploads/.gitkeep
 !/uploads/.htaccess
 
+# 运行期自动生成的静态图标目录
+/assets/static/
+
 # 发布压缩包与打包产物
 *.zip
 *.tar.gz

@@ -585,7 +585,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
         </select>
       </div>
       <div class="pt-4 border-t border-dashed border-[#dcd3b2] space-y-4">
-        <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
           <div>
             <div class="font-serif font-bold">访客真实 IP 来源</div>
             <div class="text-sm text-[#787268] font-hand">决定防爆破与留言限流读取哪种请求头，切勿乱开防伪造</div>

@@ -411,9 +411,13 @@ final class Post
         }
         $ph = implode(',', array_fill(0, count($ids), '?'));
         $rows = DB::all(
-            'SELECT id, storage_id, path, name, mime FROM ' . DB::t('attachments')
-            . " WHERE owner_type = 'post' AND id IN ({$ph})",
-            array_values($ids)
+            'SELECT a.id, a.storage_id, a.path, a.name, a.mime FROM ' . DB::t('attachments') . ' a'
+            . ' INNER JOIN ' . DB::t('posts') . ' p ON p.id = a.owner_id'
+            . ' LEFT JOIN ' . DB::t('categories') . ' c ON c.id = p.category_id'
+            . " WHERE a.owner_type = 'post' AND a.id IN ({$ph})"
+            . " AND p.status = 'publish' AND p.visibility = 'public' AND p.published_at <= ?"
+            . " AND (c.id IS NULL OR c.visibility = 'public')",
+            array_merge(array_values($ids), [now()])
         );
         $urlMap = [];
         foreach ($rows as $r) {

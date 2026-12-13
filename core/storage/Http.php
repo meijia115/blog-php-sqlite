@@ -68,31 +68,33 @@ final class Http
         if (filter_var($host, FILTER_VALIDATE_IP)) {
             return self::isPublicIp($host) ? $host : null;
         }
-        $ips = [];
+        $v4 = [];
+        $v6 = [];
         if (function_exists('dns_get_record')) {
             $recs = @dns_get_record($host, DNS_A | DNS_AAAA);
             if (is_array($recs)) {
                 foreach ($recs as $r) {
                     if (!empty($r['ip'])) {
-                        $ips[] = $r['ip'];
+                        $v4[] = (string) $r['ip'];
                     } elseif (!empty($r['ipv6'])) {
-                        $ips[] = $r['ipv6'];
+                        $v6[] = (string) $r['ipv6'];
                     }
                 }
             }
         }
-        if (!$ips) {
-            $ips = @gethostbynamel($host) ?: [];
+        if (!$v4 && !$v6) {
+            $v4 = @gethostbynamel($host) ?: [];
         }
-        if (!$ips) {
+        $all = array_merge($v4, $v6);
+        if (!$all) {
             return null;
         }
-        foreach ($ips as $ip) {
-            if (!self::isPublicIp((string) $ip)) {
+        foreach ($all as $ip) {
+            if (!self::isPublicIp($ip)) {
                 return null;
             }
         }
-        return (string) $ips[0];
+        return $v4 ? $v4[0] : $v6[0];
     }
 
     public static function pinOpt(string $host, int $port, string $ip): array

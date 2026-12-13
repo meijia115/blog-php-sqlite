@@ -37,12 +37,20 @@ final class Upload
         return $out;
     }
 
-    /** 标准化文件名：提取基名、过滤控制字符与首尾空白/点号 */
+    /** 标准化文件名：提取基名、过滤控制字符，只去前导空白和尾部空白/点号（保留前导点） */
     public static function normalizedName(string $name): string
     {
         $base = basename(str_replace('\\', '/', $name));
         $base = (string) preg_replace('/[\x00-\x1f\x7f]+/', '', $base);
-        return strtolower(trim($base, " \t\n\r\0\x0B."));
+        $base = ltrim($base, " \t\n\r\0\x0B");
+        return strtolower(rtrim($base, " \t\n\r\0\x0B."));
+    }
+
+    /** 判断是否为禁止上传/还原的服务器系统配置文件（含多前导点变体） */
+    public static function isBlockedSystemFile(string $name): bool
+    {
+        $stripped = ltrim(self::normalizedName($name), '.');
+        return in_array($stripped, ['htaccess', 'htpasswd', 'user.ini', 'web.config'], true);
     }
 
     /** 拆出文件名中所有点分扩展名段（含每段去空白/点） */
@@ -74,12 +82,11 @@ final class Upload
             throw new RuntimeException('非法上传');
         }
         $rawName = (string) $file['name'];
-        $norm = self::normalizedName($rawName);
+        if (self::isBlockedSystemFile($rawName)) {
+            throw new RuntimeException('出于安全考虑，不允许上传系统配置文件');
+        }
         $exts = self::allExtensions($rawName);
         $ext = $exts ? end($exts) : '';
-        if (substr($norm, -9) === '.htaccess' || $norm === 'htaccess') {
-            throw new RuntimeException('出于安全考虑，不允许上传 .htaccess 文件');
-        }
         foreach ($exts as $seg) {
             if (in_array($seg, self::DENY_EXT, true)) {
                 throw new RuntimeException('出于安全考虑，不允许上传 .' . $seg . ' 文件');
@@ -100,6 +107,9 @@ final class Upload
     /** 校验文件名（含双扩展名）与 MIME 是否包含 HTML/SVG/Flash 等高危网页可执行内容 */
     public static function checkWebSafe(string $name, string $mime = ''): void
     {
+        if (self::isBlockedSystemFile($name)) {
+            throw new RuntimeException('出于安全考虑，不允许上传系统配置文件');
+        }
         $blocked = array_merge(self::DENY_EXT, self::HIGH_RISK_EXT);
         foreach (self::allExtensions($name) as $seg) {
             if (in_array($seg, $blocked, true)) {
@@ -114,6 +124,9 @@ final class Upload
 
     public static function isHighRisk(string $name, string $mime = ''): bool
     {
+        if (self::isBlockedSystemFile($name)) {
+            return true;
+        }
         $blocked = array_merge(self::DENY_EXT, self::HIGH_RISK_EXT);
         foreach (self::allExtensions($name) as $seg) {
             if (in_array($seg, $blocked, true)) {

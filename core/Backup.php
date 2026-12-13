@@ -183,6 +183,7 @@ final class Backup
             Settings::set('db_version', (string) Schema::VERSION);
         }
         Settings::reload();
+        Seo::syncStaticFavicon();
         Storage::resetCache();
         $curFp = $curKey !== '' ? substr(hash('sha256', $curKey), 0, 12) : '';
         $bakFp = (string) ($meta['app_key_fp'] ?? '');
@@ -417,8 +418,11 @@ final class Backup
         }
         $fname = $segs[count($segs) - 1];
         $fnameNorm = Upload::normalizedName($fname);
-        if (in_array($fnameNorm, ['.htaccess', '.htpasswd', '.user.ini', 'web.config', 'index.html', '.ds_store', 'thumbs.db'], true)) {
-            return ['skip' => true, 'security' => in_array($fnameNorm, ['.htaccess', '.htpasswd', '.user.ini', 'web.config'], true)];
+        if (Upload::isBlockedSystemFile($fname)) {
+            return ['skip' => true, 'security' => true];
+        }
+        if (in_array($fnameNorm, ['index.html', '.ds_store', 'thumbs.db'], true)) {
+            return ['skip' => true, 'security' => false];
         }
         $topLower = strtolower($segs[0]);
         if ($topLower === 'backup' || $topLower === '_private') {
