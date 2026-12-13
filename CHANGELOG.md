@@ -1,5 +1,20 @@
 # 更新记录
 
+## v1.2.17（真农历日期纠偏、长标题全端单行省略与灯箱加载提示）
+- **全面修复「阳历套农历皮」并建立「数字公历 / 汉字真农历」视觉区分**：
+  - `core/CnDate.php` 将 `MONTHS[12]` 由 `'腊月'` 修正为 `'十二月'`，按公历 1–12 月对应真实节气校准 `SEASONS`（如 12 月仲冬、1 月季冬），并新增 `solarMonthSeason()` 输出 `12月 · 仲冬` 式数字公历月+时令格式。
+  - `core/Lunar.php` 新增 `monthDay()` 与 `monthDayParts()` 两个基于 `fromSolar()` 的真实农历格式化方法（超出 1900–2100 区间安全回退公历格式）。
+  - 岁月日志列表（`app/models/Post.php`、`app/views/front/posts.php`）：月份分组标题改用 `CnDate::solarMonthSeason()`（如 `12月 · 仲冬`），行尾日期改为真实汉字农历 `_lunar_md` 并附带阳历 `title` 悬停提示。
+  - 文章归档时间轴（`app/controllers/PostController.php`、`app/views/front/archive.php`）：有完整年月日的 `dated` 分组改用 `Lunar::monthDayParts()` 展示真实汉字农历日/月并附带公历 `YYYY-MM-DD` 悬停提示；仅有年月的相册分组改为阿拉伯数字公历月（如 `12月`）。
+  - 评论与留言（`app/models/Comment.php`）：`Comment::cnDate()` 超过 7 天改为输出数字公历 `Y年n月j日`（如 `2026年12月12日`）。
+- **首页与列表页长标题全端单行省略**：
+  - 首页「最近文字」「近期光影」（`home.css`、`home.php`）、岁月日志手机端（`posts.css`）、归档时间轴（`archive.css`、`archive.php`）及生活相册卡片（`albums.css`、`albums.php`）均统一为单行省略并补全 `title` 悬停完整标题。
+- **相册灯箱与文章插图灯箱切图加载提示**：
+  - 在 `partials/lightbox.php` 与 `partials/post-lightbox.php` 新增 `.lightbox-loading` 居中加载浮层，并在 `shared.css` 增加加载/失败重试胶囊样式（尊重 `prefers-reduced-motion`），加载或失败时隐藏旧图消除错觉。
+  - `assets/js/core.js` 为 `initLightbox()` 与 `initPostLightbox()` 引入递增 `loadSeq` 防竞态、缓存探测、`is-loading`/`is-error` 点击重试与相册灯箱相邻 `±1` 张静默预加载。
+- **版本同步与打包**：
+  - 重建 `front.bundle.css` 与 `admin.bundle.css`，更新 `SY_VERSION` 至 `1.2.17` 并同步 `README.md` 版本徽章。
+
 ## v1.2.16（公开文章插图正则修复、外联多 IP 稳定性优化与文档精简）
 - **公开文章插图详情页 500 报错修复**：
   - 修复 `app/models/Post.php` 中 `Post::rewritePublicAttachmentImages()` 两条 `#...#i` 正则内字符集 `[?#]`、`[&#]` 未转义分隔符 `#` 导致的 PCRE 编译报错，统一转义为 `\#`。

@@ -45,13 +45,13 @@ View::end(); ?>
           <?php if ($a['visibility'] === 'password' && !Access::unlocked('album', $a)): ?>
             <div class="album-card envelope-card" style="--card-rot:<?= $r ?>;transform:rotate(<?= $r ?>deg)" data-unlock-url="<?= e(url('album.unlock', ['id' => $a['id']])) ?>" onclick="openAlbumUnlock(<?= e(json_encode($a['title'], JSON_UNESCAPED_UNICODE)) ?>, this.getAttribute('data-unlock-url'))">
               <div class="tape tape-red"></div><div class="wax-seal">密</div>
-              <div class="album-info mt-0"><h3 class="font-serif text-[#5d5d5d] text-lg font-bold tracking-widest"><?= e($a['title']) ?></h3><p class="font-hand text-theme-red text-sm mt-1">点击启封</p><div class="album-meta mt-2"><span><?= e(Album::formatShort($a)) ?></span></div></div>
+              <div class="album-info mt-0"><h3 class="font-serif text-[#5d5d5d] text-lg font-bold tracking-widest" title="<?= e($a['title']) ?>"><?= e($a['title']) ?></h3><p class="font-hand text-theme-red text-sm mt-1">点击启封</p><div class="album-meta mt-2"><span><?= e(Album::formatShort($a)) ?></span></div></div>
             </div>
           <?php else: ?>
             <a class="album-card<?= $a['visibility'] === 'private' ? ' negative-film entry-private' : '' ?> no-underline block" href="<?= url('album', $a) ?>" style="--card-rot:<?= $r ?>;transform:rotate(<?= $r ?>deg)">
               <div class="tape<?= $i % 3 === 0 ? ' tape-blue' : '' ?>"></div>
               <div class="overflow-hidden <?= $a['visibility'] === 'private' ? 'bg-black sy-img-stage is-loading' : 'album-cover-box sy-img-stage is-loading' ?> mb-2"><img src="<?= e(Album::cover($a)) ?>" alt="<?= e($a['title']) ?>" loading="lazy" decoding="async" class="w-full h-full object-cover album-cover-img transition-all duration-700"></div>
-              <div class="album-info"><h3 class="album-title<?= $a['visibility'] === 'private' ? ' text-theme-red' : '' ?>"><?= $a['visibility'] === 'private' ? '【私藏】' : '' ?><?= e($a['title']) ?></h3><div class="album-meta"><span><?= e(Album::formatShort($a)) ?></span><span>·</span><span>共 <?= (int) ($a['visible_photo_count'] ?? $a['photo_count']) ?> 张</span></div></div>
+              <div class="album-info"><h3 class="album-title<?= $a['visibility'] === 'private' ? ' text-theme-red' : '' ?>" title="<?= e($a['title']) ?>"><?= $a['visibility'] === 'private' ? '【私藏】' : '' ?><?= e($a['title']) ?></h3><div class="album-meta"><span><?= e(Album::formatShort($a)) ?></span><span>·</span><span>共 <?= (int) ($a['visible_photo_count'] ?? $a['photo_count']) ?> 张</span></div></div>
             </a>
           <?php endif; ?>
         <?php endforeach; ?>

@@ -73,7 +73,7 @@ $firstYear = $years ? $years[0] : 0;
         </div></summary>
         <div class="year-section-month">
           <?php foreach ($months as $month => $list): ?>
-          <div class="mb-8"><h4 class="entry-month"><?= e(CnDate::monthSeason($month)) ?></h4>
+          <div class="mb-8"><h4 class="entry-month"><?= e(CnDate::solarMonthSeason((int) $month)) ?></h4>
             <ul class="space-y-4 list-none p-0">
               <?php foreach ($list as $p): ?>
                 <?php
@@ -91,7 +91,7 @@ $firstYear = $years ? $years[0] : 0;
                       <?php if ($p['visibility'] === 'private'): ?><i class="ph ph-eye-slash status-icon status-private" title="仅自己可见"></i><?php endif; ?>
                     </span>
                     <span class="toc-leader" aria-hidden="true"></span>
-                    <span class="journal-entry-date text-sm font-serif <?= $isFirst ? 'text-theme-red' : 'text-[#787268]' ?> font-bold"><?= e(CnDate::month($month) . CnDate::day($p['_day'])) ?></span>
+                    <span class="journal-entry-date text-sm font-serif <?= $isFirst ? 'text-theme-red' : 'text-[#787268]' ?> font-bold" title="<?= e($p['_solar_date'] ?? '') ?>"><?= e($p['_lunar_md'] ?? (CnDate::month($month) . CnDate::day($p['_day']))) ?></span>
                   </a>
                 </li>
               <?php endforeach; ?>

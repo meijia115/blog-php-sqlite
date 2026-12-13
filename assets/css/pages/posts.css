@@ -69,34 +69,41 @@
 @media (max-width: 640px) {
   .year-section-month { padding-left: 1rem; }
   .journal-entry-link {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: baseline;
-    gap: 0.2rem 0.65rem;
+    gap: 0.45rem;
   }
   .journal-entry-title-wrap {
-    display: block;
+    display: flex;
+    align-items: baseline;
     flex: 1 1 auto;
-    line-height: 1.55;
+    min-width: 0;
+    overflow: hidden;
   }
   .journal-entry-title-wrap .category-tag {
-    display: inline;
-    margin-right: 0.2rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 0.85rem;
+    margin-right: 0.15rem;
   }
   .journal-entry-title-wrap .entry-title-text {
-    display: inline;
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    font-size: 1.05rem;
-    line-height: 1.55;
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 1rem;
+    line-height: 1.45;
   }
   .journal-entry-title-wrap .status-icon {
-    display: inline-block;
-    vertical-align: middle;
+    flex-shrink: 0;
   }
   .toc-leader { display: none; }
   .journal-entry-date {
     margin-left: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
     font-size: 0.78rem;
   }
 }

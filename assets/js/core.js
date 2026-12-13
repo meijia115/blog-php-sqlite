@@ -554,9 +554,13 @@
 
     var currentIndex = 0;
     var items = [];
+    var loadSeq = 0;
     var stageView = lightbox.querySelector('.lightbox-stage-view');
     var area = lightbox.querySelector('.lightbox-img-area');
     var lbImg = area ? area.querySelector('img') : null;
+    var loadingEl = stageView ? stageView.querySelector('.lightbox-loading') : null;
+    var loadingTextEl = loadingEl ? loadingEl.querySelector('.lightbox-loading-text') : null;
+    var spinnerEl = loadingEl ? loadingEl.querySelector('.lightbox-spinner') : null;
     var counterEl = lightbox.querySelector('.lightbox-counter');
     var sourceEl = lightbox.querySelector('.lightbox-source');
     var bodyWrap = lightbox.querySelector('.lightbox-body-wrap');
@@ -681,12 +685,74 @@
       }
     }
 
+    function setStageState(state, text) {
+      if (!stageView) return;
+      stageView.classList.toggle('is-loading', state === 'loading');
+      stageView.classList.toggle('is-error', state === 'error');
+      if (spinnerEl) {
+        spinnerEl.className = state === 'error'
+          ? 'ph ph-arrow-clockwise lightbox-spinner'
+          : 'ph ph-spinner lightbox-spinner';
+      }
+      if (loadingTextEl && text !== undefined) {
+        loadingTextEl.textContent = text;
+      }
+    }
+
+    function preloadNeighbors(idx) {
+      if (items.length <= 1) return;
+      var nextIdx = (idx + 1) % items.length;
+      var prevIdx = (idx - 1 + items.length) % items.length;
+      var targets = nextIdx === prevIdx ? [nextIdx] : [nextIdx, prevIdx];
+      targets.forEach(function (i) {
+        var it = items[i];
+        if (it && it.src) {
+          var pre = new Image();
+          pre.src = it.src;
+        }
+      });
+    }
+
+    function loadCurrentImage(item, idx) {
+      var seq = ++loadSeq;
+      var src = item && item.src ? String(item.src) : '';
+      if (!lbImg || !src) {
+        setStageState('idle', '');
+        if (lbImg) lbImg.removeAttribute('src');
+        return;
+      }
+      var probe = new Image();
+      probe.src = src;
+      if (probe.complete && probe.naturalWidth > 0) {
+        setStageState('idle', '');
+        lbImg.src = src;
+        if (!item.size) {
+          renderMetaGrid(item, probe.naturalWidth + ' × ' + probe.naturalHeight);
+        }
+        preloadNeighbors(idx);
+        return;
+      }
+      setStageState('loading', '图片加载中… (' + (idx + 1) + '/' + items.length + ')');
+      probe.onload = function () {
+        if (seq !== loadSeq) return;
+        lbImg.src = src;
+        setStageState('idle', '');
+        if (!item.size && probe.naturalWidth > 0) {
+          renderMetaGrid(item, probe.naturalWidth + ' × ' + probe.naturalHeight);
+        }
+        preloadNeighbors(idx);
+      };
+      probe.onerror = function () {
+        if (seq !== loadSeq) return;
+        setStageState('error', '图片加载失败，点击重试');
+      };
+    }
+
     function update(smoothThumb) {
       var item = items[currentIndex];
       if (!item) return;
 
       setZoom(false);
-      if (lbImg) lbImg.src = item.src || '';
       if (dlEl) {
         dlEl.href = item.src || '#';
         dlEl.style.display = item.src ? '' : 'none';
@@ -722,12 +788,12 @@
       if (prevBtn) prevBtn.style.display = items.length > 1 ? '' : 'none';
       if (nextBtn) nextBtn.style.display = items.length > 1 ? '' : 'none';
 
-      var cachedSize = lbImg && lbImg.complete && lbImg.naturalWidth > 0 ? lbImg.naturalWidth + ' × ' + lbImg.naturalHeight : '';
-      renderMetaGrid(item, cachedSize);
+      renderMetaGrid(item, '');
       syncActiveThumb(!!smoothThumb);
 
       if (bodyEl) bodyEl.scrollTop = 0;
       global.requestAnimationFrame(syncScrollFade);
+      loadCurrentImage(item, currentIndex);
     }
 
     function openWithList(list, idx) {
@@ -743,6 +809,14 @@
       });
     }
 
+    if (loadingEl) {
+      loadingEl.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!stageView || !stageView.classList.contains('is-error')) return;
+        var item = items[currentIndex];
+        if (item) loadCurrentImage(item, currentIndex);
+      });
+    }
     if (lbImg) {
       lbImg.addEventListener('load', function () {
         var item = items[currentIndex];
@@ -831,6 +905,8 @@
     };
 
     global.closeLightbox = function () {
+      loadSeq++;
+      setStageState('idle', '');
       lightbox.classList.add('hidden');
       document.body.style.overflow = '';
     };
@@ -908,22 +984,64 @@
       plb.innerHTML =
         '<button type="button" class="post-lightbox-close" onclick="closePostLightbox()" aria-label="关闭大图"><i class="ph ph-x"></i></button>' +
         '<button type="button" class="post-lightbox-nav post-lightbox-prev" onclick="postLightboxPrev(event)" aria-label="上一张"><i class="ph ph-caret-left"></i></button>' +
-        '<div class="post-lightbox-frame"><img src="" alt="" class="post-lightbox-img"></div>' +
+        '<div class="post-lightbox-frame"><img src="" alt="" class="post-lightbox-img"><div class="lightbox-loading" role="status" aria-live="polite"><i class="ph ph-spinner lightbox-spinner" aria-hidden="true"></i><span class="lightbox-loading-text">图片加载中…</span></div></div>' +
         '<button type="button" class="post-lightbox-nav post-lightbox-next" onclick="postLightboxNext(event)" aria-label="下一张"><i class="ph ph-caret-right"></i></button>';
       document.body.appendChild(plb);
     }
 
     var imgEl = plb.querySelector('.post-lightbox-img');
     var frameEl = plb.querySelector('.post-lightbox-frame');
+    var loadingEl = frameEl ? frameEl.querySelector('.lightbox-loading') : null;
+    var loadingTextEl = loadingEl ? loadingEl.querySelector('.lightbox-loading-text') : null;
+    var spinnerEl = loadingEl ? loadingEl.querySelector('.lightbox-spinner') : null;
     var items = [];
     var currentIndex = 0;
+    var loadSeq = 0;
+
+    function setFrameState(state, text) {
+      if (!frameEl) return;
+      frameEl.classList.toggle('is-loading', state === 'loading');
+      frameEl.classList.toggle('is-error', state === 'error');
+      if (spinnerEl) {
+        spinnerEl.className = state === 'error'
+          ? 'ph ph-arrow-clockwise lightbox-spinner'
+          : 'ph ph-spinner lightbox-spinner';
+      }
+      if (loadingTextEl && text !== undefined) {
+        loadingTextEl.textContent = text;
+      }
+    }
 
     function syncPostImg() {
       var item = items[currentIndex];
       if (!item || !imgEl) return;
-      imgEl.src = item.src;
-      imgEl.alt = item.alt || '';
       plb.classList.toggle('is-single', items.length <= 1);
+      var seq = ++loadSeq;
+      var src = item.src ? String(item.src) : '';
+      imgEl.alt = item.alt || '';
+      if (!src) {
+        setFrameState('idle', '');
+        imgEl.removeAttribute('src');
+        return;
+      }
+      var probe = new Image();
+      probe.src = src;
+      if (probe.complete && probe.naturalWidth > 0) {
+        setFrameState('idle', '');
+        imgEl.src = src;
+        return;
+      }
+      var suffix = items.length > 1 ? ' (' + (currentIndex + 1) + '/' + items.length + ')' : '';
+      setFrameState('loading', '图片加载中…' + suffix);
+      probe.onload = function () {
+        if (seq !== loadSeq) return;
+        imgEl.src = src;
+        setFrameState('idle', '');
+      };
+      probe.onerror = function () {
+        if (seq !== loadSeq) return;
+        setFrameState('error', '图片加载失败，点击重试');
+      };
     }
 
     function openPostLightbox(idx) {
@@ -942,6 +1060,8 @@
 
     global.closePostLightbox = function () {
       if (plb.classList.contains('hidden')) return;
+      loadSeq++;
+      setFrameState('idle', '');
       plb.classList.add('hidden');
       plb.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
@@ -966,6 +1086,14 @@
         openPostLightbox(idx);
       });
     });
+
+    if (loadingEl) {
+      loadingEl.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!frameEl || !frameEl.classList.contains('is-error')) return;
+        syncPostImg();
+      });
+    }
 
     plb.addEventListener('click', function (e) {
       if (e.target === plb || e.target === frameEl || e.target === imgEl) {

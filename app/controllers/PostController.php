@@ -168,7 +168,7 @@ final class PostController
         }
 
         krsort($years, SORT_NUMERIC);
-        foreach ($years as &$days) {
+        foreach ($years as $y => &$days) {
             krsort($days, SORT_STRING);
             foreach ($days as &$grp) {
                 if (count($grp['items']) > 1) {
@@ -176,6 +176,16 @@ final class PostController
                         $cmp = ($y['_ts'] ?? 0) <=> ($x['_ts'] ?? 0);
                         return $cmp !== 0 ? $cmp : ((int) ($y['id'] ?? 0) <=> (int) ($x['id'] ?? 0));
                     });
+                }
+                if (($grp['type'] ?? 'dated') === 'dated') {
+                    $mon = (int) $grp['month'];
+                    $day = (int) $grp['day'];
+                    $solarStr = sprintf('%04d-%02d-%02d', (int) $y, $mon, $day);
+                    $solarDt = DateTime::createFromFormat('!Y-n-j', ((int) $y) . '-' . $mon . '-' . $day) ?: null;
+                    $lunarParts = Lunar::monthDayParts($solarDt);
+                    $grp['solar_date'] = $solarStr;
+                    $grp['lunar_day'] = $lunarParts ? $lunarParts['day'] : CnDate::day($day);
+                    $grp['lunar_month'] = $lunarParts ? $lunarParts['month'] : CnDate::month($mon);
                 }
             }
             unset($grp);

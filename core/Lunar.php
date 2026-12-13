@@ -136,4 +136,42 @@ final class Lunar
         }
         return self::ganzhi($l['year']) . '年' . ($l['leap'] ? '闰' : '') . self::MONTHS[$l['month']] . '月' . self::DAYS[$l['day']] . '（' . $solar . '）';
     }
+
+    /**
+     * 返回真实农历月日（如：冬月初四、闰六月十五），超出 1900–2100 区间回退公历 n月j日
+     */
+    public static function monthDay(?DateTime $dt): string
+    {
+        if (!$dt) {
+            return '';
+        }
+        $y = (int) $dt->format('Y');
+        $m = (int) $dt->format('n');
+        $d = (int) $dt->format('j');
+        $l = self::fromSolar($y, $m, $d);
+        if (!$l) {
+            return $m . '月' . $d . '日';
+        }
+        return ($l['leap'] ? '闰' : '') . self::MONTHS[$l['month']] . '月' . self::DAYS[$l['day']];
+    }
+
+    /**
+     * 拆解真实农历月日与干支年（供归档时间轴分两行展示），超出 1900–2100 区间返回 null
+     * @return array{month:string,day:string,year_gz:string}|null
+     */
+    public static function monthDayParts(?DateTime $dt): ?array
+    {
+        if (!$dt) {
+            return null;
+        }
+        $l = self::fromSolar((int) $dt->format('Y'), (int) $dt->format('n'), (int) $dt->format('j'));
+        if (!$l) {
+            return null;
+        }
+        return [
+            'month'   => ($l['leap'] ? '闰' : '') . self::MONTHS[$l['month']] . '月',
+            'day'     => self::DAYS[$l['day']],
+            'year_gz' => self::ganzhi($l['year']) . '年',
+        ];
+    }
 }

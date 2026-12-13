@@ -121,7 +121,7 @@ final class Comment
         return $name === '' ? '客' : mb_substr($name, 0, 1);
     }
 
-    /** 中文日期：二零二四 · 五月廿二 */
+    /** 中文日期：7 天内显示相对时间，超过 7 天输出数字公历（2026年12月12日） */
     public static function cnDate(?string $utc): string
     {
         $dt = Time::local($utc);
@@ -131,6 +131,6 @@ final class Comment
         if (time() - $dt->getTimestamp() < 86400 * 7) {
             return Time::ago($utc);
         }
-        return CnDate::year((int) $dt->format('Y')) . ' · ' . CnDate::month((int) $dt->format('n')) . CnDate::day((int) $dt->format('j'));
+        return $dt->format('Y年n月j日');
     }
 }

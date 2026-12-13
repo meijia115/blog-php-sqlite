@@ -1,6 +1,6 @@
 # 岁月博客（Suiyue-blog）
 
-[![Version](https://img.shields.io/badge/version-v1.2.16-8b3a3a?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.2.17-8b3a3a?style=flat-square)](CHANGELOG.md)
 [![PHP](https://img.shields.io/badge/PHP-7.4%20--%208.3%2B-4a6b65?style=flat-square)](https://www.php.net/)
 [![Database](https://img.shields.io/badge/Database-SQLite%20%7C%20MySQL-bfa57d?style=flat-square)](core/db/)
 [![License](https://img.shields.io/badge/License-MIT-2c2a29?style=flat-square)](LICENSE)

@@ -4,6 +4,10 @@
   <button type="button" class="post-lightbox-nav post-lightbox-prev" onclick="postLightboxPrev(event)" aria-label="上一张"><i class="ph ph-caret-left"></i></button>
   <div class="post-lightbox-frame">
     <img src="" alt="" class="post-lightbox-img">
+    <div class="lightbox-loading" role="status" aria-live="polite">
+      <i class="ph ph-spinner lightbox-spinner" aria-hidden="true"></i>
+      <span class="lightbox-loading-text">图片加载中…</span>
+    </div>
   </div>
   <button type="button" class="post-lightbox-nav post-lightbox-next" onclick="postLightboxNext(event)" aria-label="下一张"><i class="ph ph-caret-right"></i></button>
 </div>

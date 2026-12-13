@@ -152,7 +152,11 @@ final class Post
             }
             $y = (int) $dt->format('Y');
             $m = (int) $dt->format('n');
-            $allGroups[$y][$m][] = $r + ['_day' => (int) $dt->format('j')];
+            $allGroups[$y][$m][] = $r + [
+                '_day'        => (int) $dt->format('j'),
+                '_lunar_md'   => Lunar::monthDay($dt),
+                '_solar_date' => $dt->format('Y年m月d日'),
+            ];
             $yearCounts[$y] = ($yearCounts[$y] ?? 0) + 1;
         }
 
@@ -385,7 +389,7 @@ final class Post
         return ['html' => $out, 'toc' => $toc, 'words' => $words, 'minutes' => $minutes, 'dropcap' => $dropcap];
     }
 
-/** 将公开文章正文中的 /media/attachment/{id} 或 ?att={id} 批量改写为静态直链 */
+    /** 将公开文章正文中的 /media/attachment/{id} 或 ?att={id} 批量改写为静态直链 */
     private static function rewritePublicAttachmentImages(DOMDocument $doc, DOMElement $root): void
     {
         $targets = [];

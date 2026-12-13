@@ -37,7 +37,7 @@
 <?php foreach ($posts as $p): ?>
   <a href="<?= url('post', ['id' => $p['id']]) ?>" class="recent-card"<?= $p['is_pinned'] ? ' data-pinned="1"' : '' ?>>
     <div class="card-category"><?php if ($p['is_pinned']): ?><span class="tag tag-yellow mr-1">置顶</span> <?php endif; ?><?= e(Time::dot($p['published_at'])) ?> · <?= e($p['category_name'] ?: module_name('posts')) ?></div>
-    <h4><?= e($p['title']) ?></h4>
+    <h4 title="<?= e($p['title']) ?>"><?= e($p['title']) ?></h4>
     <p><?= e($p['excerpt']) ?></p>
   </a>
 <?php endforeach; ?>
@@ -52,7 +52,7 @@
   <a href="<?= url('album', ['slug' => $al['slug']]) ?>" class="recent-card recent-album">
     <div class="recent-album-cover"><img src="<?= e(Album::cover($al)) ?>" alt="<?= e($al['title']) ?>" loading="lazy" decoding="async"></div>
     <div class="card-category"><?= e(Album::formatShort($al)) ?> · <?= e($al['category_name'] ?: module_name('albums')) ?> · 共 <?= (int) ($al['visible_photo_count'] ?? $al['photo_count']) ?> 张</div>
-    <h4><?= e($al['title']) ?></h4>
+    <h4 title="<?= e($al['title']) ?>"><?= e($al['title']) ?></h4>
     <p><?= e(Markdown::excerpt((string) $al['description'], 40) ?: ($al['location'] ?: '')) ?></p>
   </a>
 <?php endforeach; ?>

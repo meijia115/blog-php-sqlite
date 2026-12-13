@@ -5,6 +5,10 @@
       <div class="lightbox-img-area">
         <img src="" alt="">
       </div>
+      <div class="lightbox-loading" role="status" aria-live="polite">
+        <i class="ph ph-spinner lightbox-spinner" aria-hidden="true"></i>
+        <span class="lightbox-loading-text">图片加载中…</span>
+      </div>
       <button type="button" class="lightbox-nav lightbox-nav-prev" onclick="lightboxPrev()" aria-label="上一张"><i class="ph ph-caret-left"></i></button>
       <button type="button" class="lightbox-nav lightbox-nav-next" onclick="lightboxNext()" aria-label="下一张"><i class="ph ph-caret-right"></i></button>
       <span class="lightbox-hint"><span class="hint-mobile">左右滑动切换 &nbsp;|&nbsp; 双击可放大</span></span>

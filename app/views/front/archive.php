@@ -47,14 +47,21 @@ $renderGroup = static function (int $year, array $d) use ($today): void {
     $isToday = !$isMonthOnly && sprintf('%04d-%02d-%02d', $year, $d['month'], $d['day']) === $today;
     ?>
     <div class="day-group<?= $isMonthOnly ? ' day-group-month-only' : '' ?><?= $isToday ? ' today' : '' ?>">
-      <div class="date-col">
-        <?php if ($isMonthOnly): ?>
-          <span class="month-label month-only"><?= e(CnDate::month((int) $d['month'])) ?></span>
-        <?php else: ?>
-          <span class="day-num"><?= e(CnDate::day((int) $d['day'])) ?></span>
-          <span class="month-label"><?= e(CnDate::month((int) $d['month'])) ?></span>
-        <?php endif; ?>
-      </div>
+      <?php if ($isMonthOnly): ?>
+        <div class="date-col">
+          <span class="month-label month-only"><?= (int) $d['month'] ?>月</span>
+        </div>
+      <?php else: ?>
+        <?php
+          $solarStr = (string) ($d['solar_date'] ?? sprintf('%04d-%02d-%02d', $year, $d['month'], $d['day']));
+          $lunarDay = (string) ($d['lunar_day'] ?? CnDate::day((int) $d['day']));
+          $lunarMon = (string) ($d['lunar_month'] ?? CnDate::month((int) $d['month']));
+        ?>
+        <div class="date-col" title="<?= e($solarStr) ?>">
+          <span class="day-num"><?= e($lunarDay) ?></span>
+          <span class="month-label"><?= e($lunarMon) ?></span>
+        </div>
+      <?php endif; ?>
       <div class="day-entries">
         <?php foreach ($d['items'] as $it): ?>
           <?php
@@ -66,7 +73,7 @@ $renderGroup = static function (int $year, array $d) use ($today): void {
           ?>
           <div class="archive-item<?= $isAlbum ? ' archive-item-album' : ' archive-item-post' ?><?= $isPrivate ? ' entry-private' : '' ?>">
             <span class="kind-tag <?= $isAlbum ? 'kind-album' : 'kind-post' ?>"><?= $isAlbum ? '【影】' : '【志】' ?></span>
-            <a href="<?= $itemUrl ?>" class="entry-title"><?= e($it['title']) ?></a>
+            <a href="<?= $itemUrl ?>" class="entry-title" title="<?= e($it['title']) ?>"><?= e($it['title']) ?></a>
             <span class="entry-meta">
               <?php if ($isPrivate): ?><span class="private-tag"><i class="ph ph-eye-slash"></i> 私密</span><?php endif; ?>
               <?php if ($isEnc): ?><span class="private-tag"><i class="ph ph-lock-key"></i> 加密</span><?php endif; ?>
