@@ -385,7 +385,7 @@ final class Post
         return ['html' => $out, 'toc' => $toc, 'words' => $words, 'minutes' => $minutes, 'dropcap' => $dropcap];
     }
 
-    /** 将公开文章正文中的 /media/attachment/{id} 或 ?att={id} 批量改写为静态直链 */
+/** 将公开文章正文中的 /media/attachment/{id} 或 ?att={id} 批量改写为静态直链 */
     private static function rewritePublicAttachmentImages(DOMDocument $doc, DOMElement $root): void
     {
         $targets = [];
@@ -396,9 +396,9 @@ final class Post
                 continue;
             }
             $attId = 0;
-            if (preg_match('#(?:^|/)(?:index\.php/)?media/attachment/(\d+)(?:[?#]|$)#i', $src, $m)) {
+            if (preg_match('#(?:^|/)(?:index\.php/)?media/attachment/(\d+)(?:[?\#]|$)#i', $src, $m)) {
                 $attId = (int) $m[1];
-            } elseif (preg_match('#[?&]att=(\d+)(?:[&#]|$)#i', $src, $m)) {
+            } elseif (preg_match('#[?&]att=(\d+)(?:[&\#]|$)#i', $src, $m)) {
                 $attId = (int) $m[1];
             }
             if ($attId > 0) {
