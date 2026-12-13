@@ -162,27 +162,24 @@ blog.example.com {
         max_size 64MB
     }
 
-    # 1. 禁止访问敏感目录、配置文件、文档、归档包与数据库文件
-    @sensitive {
-        path /data/* /core/* /app/* /tools/* /docs/*
-        path /uploads/backup/* /uploads/_private/*
-        path /config.php /config.sample.php /nginx.conf.example /README.md /CHANGELOG.md /LICENSE
-        path_regexp \.(sqlite\d?|db-wal|db-shm|db-journal)$
-        path_regexp ^/[^/]+\.zip$
-    }
-    respond @sensitive 403
+# 1. 禁止访问敏感目录、配置文件与文档
+    @sensitive_paths path /data/* /core/* /app/* /tools/* /docs/* /uploads/backup/* /uploads/_private/* /config.php /config.sample.php /nginx.conf.example /README.md /CHANGELOG.md /LICENSE
+    respond @sensitive_paths 403
 
+    # 2. 禁止访问隐藏点文件（放行 /.well-known/ 用于证书校验）
     @dotfiles {
-        path_regexp ^(.*/)?\.(?!well-known/)
+        path /.* */.*
+        not path /.well-known/*
     }
     respond @dotfiles 403
 
-    # 2. 上传目录禁止执行脚本与同源网页/矢量脚本
-    @uploads_exec {
-        path_regexp ^/uploads/.*\.(php\d?|phtml|phar|pl|py|cgi|sh|html?|xhtml|mhtml|svgz?|hta|swf)$
-    }
-    respond @uploads_exec 403
+    # 3. 禁止访问数据库文件与根目录压缩包
+    @sensitive_files path_regexp (?i)(\.(sqlite[0-9]?|db-wal|db-shm|db-journal)$|^/[^/]+\.zip$)
+    respond @sensitive_files 403
 
+    # 4. 上传目录禁止执行脚本与同源网页/矢量脚本
+    @uploads_exec path_regexp (?i)^/uploads/.*\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|html?|xhtml|mhtml|svgz?|hta|swf)$
+    respond @uploads_exec 403
     # 3. 本地字体与静态资源长期缓存
     @static {
         path *.woff2 *.woff *.css *.js *.svg *.png *.jpg *.jpeg *.webp *.gif *.ico
