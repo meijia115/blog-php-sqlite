@@ -1461,7 +1461,7 @@ body:not(.is-admin) .section-private { display: none !important; }
    23. 文章内容区
    ------------------------------------------------------------------- */
 .article-body {
-  font-family: var(--font-serif);
+  font-family: var(--font-hand);
   font-weight: 400;
   font-size: 1.0625rem;
   line-height: 1.92;

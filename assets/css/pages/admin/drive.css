@@ -59,7 +59,7 @@ tr.is-drive-hidden .admin-title-link { opacity: 0.68; }
 
 .drive-md-textarea {
   display: block; width: 100%; min-height: 200px; max-height: 360px; padding: 12px 14px; border: none; outline: none; resize: vertical;
-  background: #fff; color: #2c2c2c; font-family: var(--font-serif); font-size: .92rem; line-height: 1.78;
+  background: #fff; color: #2c2c2c; font-family: var(--font-hand); font-size: .92rem; line-height: 1.78;
 }
 .drive-md-textarea::placeholder { color: #a39a8c; }
 

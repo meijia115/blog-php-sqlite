@@ -128,7 +128,7 @@ html { scroll-behavior: smooth; }
 .kind-post { color: var(--text-hint); }
 .kind-album { color: var(--accent-color); opacity: 0.88; font-weight: 600; }
 
-.entry-title { font-family: var(--font-hand); font-size: 1.12rem; color: var(--text-main); flex: 1; min-width: 0; overflow-wrap: break-word; cursor: pointer; transition: color var(--transition-base); text-decoration: none; font-weight: 500; }
+.entry-title { font-family: var(--font-serif); font-size: 1.12rem; color: var(--text-main); flex: 1; min-width: 0; overflow-wrap: break-word; cursor: pointer; transition: color var(--transition-base); text-decoration: none; font-weight: 500; }
 .archive-item:hover .entry-title { color: var(--accent-color); }
 
 .entry-meta { display: inline-flex; align-items: center; gap: 0.45rem; flex-shrink: 0; margin-left: auto; }

@@ -13,7 +13,7 @@
 .recent-card .card-category { font-size: 0.75rem; color: var(--accent-color); margin-bottom: 0.5rem; font-weight: bold; letter-spacing: 0.05em; opacity: 0.85; font-family: var(--font-serif); }
 .recent-card h4 { font-size: 1.25rem; font-weight: bold; line-height: 1.45; margin-bottom: 0.65rem; color: var(--text-main); transition: color var(--transition-base); font-family: var(--font-serif); }
 .recent-card:hover h4 { color: var(--accent-color); }
-.recent-card p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.recent-card p { font-family: var(--font-hand); font-size: 0.875rem; color: var(--text-muted); line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .section-title { font-size: 1.125rem; font-weight: bold; border-left: 4px solid var(--accent-color); padding-left: 0.75rem; margin-bottom: 1.5rem; color: var(--text-main); letter-spacing: 0.05em; }
 @media(max-width:768px) {
   .recent-grid { grid-template-columns: 1fr; gap: 1.15rem; margin-bottom: 2rem; }

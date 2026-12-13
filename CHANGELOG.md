@@ -1,5 +1,16 @@
 # 更新记录
 
+## v1.2.15（字体体系收口统一与 Caddy v2 配置修复）
+- **移除思源宋体并固化系统宋体栈**：
+  - 删除不再使用的 `assets/fonts/noto-serif-sc-400.woff2`，精简 `assets/fonts/fonts.css` 仅保留 `LXGW WenKai Screen` 与 `Ma Shan Zheng` 两段并将 `font-display` 调整为 `fallback`。
+  - 更新 `assets/css/tokens.css` 中的 `--font-serif` 为 `'Songti SC', 'STSong', 'SimSun', serif`，确保 macOS 与 Windows 下稳定呈现系统宋体、零回闪且无伪加粗。
+- **全站统一「正文 = 霞鹜文楷，标题 = 系统宋体」**：
+  - 将 `shared.css`（`.article-body`）、`pages/home.css`（`.recent-card p`）、`pages/admin/drive.css`（`.drive-md-textarea`）及 `pages/admin/post-edit.css`（`.editor-textarea`）的正文排版与输入区域统一为 `var(--font-hand)`，保留文章内各级标题 `var(--font-serif)` 与代码块等宽字体。
+  - 将 `pages/albums.css`（`.album-title`）与 `pages/archive.css`（`.entry-title`）统一为 `var(--font-serif)`，消除霞鹜文楷 bold 伪加粗；书法装饰字继续保持 `var(--font-calli)`。
+- **文档修正与资源重建**：
+  - 修复 `README.md` 中 Caddy v2 示例配置的多条匹配器格式与序号编排，同步更新版本徽章与本地字体说明。
+  - 升级 `SY_VERSION` 至 `1.2.15` 并重建 `front.bundle.css` 与 `admin.bundle.css`。
+
 ## v1.2.14（前台全频道水印统一、后台移动卡片全覆盖、打印样式与文档收官）
 - **前台 8 个一级频道统一汉字水印与移动适配**：
   - 为 `home.php`（「惑 / 印」）、`posts.php`（「笔 / 墨」）、`albums.php`（「光 / 画」）、`drive.php`（「阁 / 存」）、`nav.php`（「径 / 窗」）、`archive.php`（「岁 / 历」）、`guestbook.php`（「客 / 语」）、`todo.php`（「策 / 心」）统一补齐双角宣纸水印（加 `aria-hidden="true"`）与 `relative z-10` 内容层级，确保页头、正文及分页条始终处于水印之上（详情页与 404 页保持纯净无水印）。

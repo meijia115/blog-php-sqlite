@@ -1,13 +1,13 @@
 # 岁月博客（Suiyue-blog）
 
-[![Version](https://img.shields.io/badge/version-v1.2.14-8b3a3a?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.2.15-8b3a3a?style=flat-square)](CHANGELOG.md)
 [![PHP](https://img.shields.io/badge/PHP-7.4%20--%208.3%2B-4a6b65?style=flat-square)](https://www.php.net/)
 [![Database](https://img.shields.io/badge/Database-SQLite%20%7C%20MySQL-bfa57d?style=flat-square)](core/db/)
 [![License](https://img.shields.io/badge/License-MIT-2c2a29?style=flat-square)](LICENSE)
 
 一款轻巧典雅、无需框架与 Composer 的**单用户自托管个人博客系统**（原生 PHP + SQLite / MySQL / MariaDB）。
 
-全站采用古籍线装书斋风格（宣纸底色、墨色书脊、朱砂印章），中文字体（思源宋体、霞鹜文楷、马善政已精简为 `assets/fonts/` 下 3 个 `.woff2` 子集）、Phosphor 图标与静态样式脚本均已**全量本地化打包**，零第三方 CDN 强依赖，开箱即用，兼顾写作沉淀、相册归档、私有网盘与海外自建访问性能。
+全站采用古籍线装书斋风格（宣纸底色、墨色书脊、朱砂印章），本地字体已精简为 `assets/fonts/` 下 2 个 `.woff2` 子集（霞鹜文楷 + 马善政），标题走系统宋体、正文走霞鹜文楷、装饰字走马善政；Phosphor 图标与静态样式脚本均已**全量本地化打包**，零第三方 CDN 强依赖，开箱即用，兼顾写作沉淀、相册归档、私有网盘与海外自建访问性能。
 
 ---
 
@@ -59,7 +59,7 @@
 - **静态资源拆包合并与首屏提速**：
   - 前后台样式分别打包为 `assets/css/front.bundle.css` 与 `assets/css/admin.bundle.css`；
   - 全局脚本拆分为前后台共享的 `assets/js/core.js` 与后台专用的 `assets/js/admin-core.js`（均使用 `defer`）；
-  - 本地字体精简为 `assets/fonts/` 下 `fonts.css` + 3 个 `.woff2` 子集并采用 `preload` 异步加载；
+  - 本地字体精简为 `assets/fonts/` 下 `fonts.css` + 2 个 `.woff2` 子集（霞鹜文楷 + 马善政）并采用 `preload` 与 `font-display: fallback` 异步加载，标题走系统宋体、正文走霞鹜文楷、装饰字走马善政；
   - 公开相册封面、照片墙与灯箱大图直接输出 `/uploads/...` 或 S3/R2 `public_url` 静态直链，且 `/favicon.svg`、`/robots.txt`、`/sitemap.xml`、`/cron/backup` 与无会话匿名公开媒体自动跳过 `Session::start()`，便于 CDN 边缘缓存。
 
 ---
@@ -162,7 +162,7 @@ blog.example.com {
         max_size 64MB
     }
 
-# 1. 禁止访问敏感目录、配置文件与文档
+    # 1. 禁止访问敏感目录、配置文件与文档
     @sensitive_paths path /data/* /core/* /app/* /tools/* /docs/* /uploads/backup/* /uploads/_private/* /config.php /config.sample.php /nginx.conf.example /README.md /CHANGELOG.md /LICENSE
     respond @sensitive_paths 403
 
@@ -180,13 +180,14 @@ blog.example.com {
     # 4. 上传目录禁止执行脚本与同源网页/矢量脚本
     @uploads_exec path_regexp (?i)^/uploads/.*\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|html?|xhtml|mhtml|svgz?|hta|swf)$
     respond @uploads_exec 403
-    # 3. 本地字体与静态资源长期缓存
+
+    # 5. 本地字体与静态资源长期缓存
     @static {
         path *.woff2 *.woff *.css *.js *.svg *.png *.jpg *.jpeg *.webp *.gif *.ico
     }
     header @static Cache-Control "public, max-age=2592000"
 
-    # 4. PHP-FPM 解析（自带伪静态 try_files 语义）与静态文件服务
+    # 6. PHP-FPM 解析（自带伪静态 try_files 语义）与静态文件服务
     php_fastcgi unix//run/php/php8.3-fpm.sock
     file_server
 }
@@ -307,7 +308,7 @@ suiyue-blog/
 ├── assets/
 │   ├── css/                      # tokens.css、shared.css、front.css、admin.css、pages/* 及打包产物 front.bundle.css / admin.bundle.css
 │   ├── js/                       # core.js、admin-core.js 及各页交互脚本 pages/*
-│   ├── fonts/                    # 本地字体（fonts.css + 3 个 .woff2 子集）
+│   ├── fonts/                    # 本地字体（fonts.css + 2 个 .woff2 子集：霞鹜文楷 + 马善政）
 │   ├── icons/                    # 本地 Phosphor 图标（phosphor.css + Phosphor*.woff2）
 │   └── images/                   # 默认占位图（placeholder.svg）
 ├── data/                         # SQLite 库、日志 logs/、会话 sessions/、隔离库 vault/（禁止 Web 直访）
@@ -389,5 +390,5 @@ suiyue-blog/
 ## 更新日志与开源协议
 
 - **更新记录**：完整版本演进请见 [CHANGELOG.md](CHANGELOG.md)。
-- **开源协议**：本项目基于 [MIT License](LICENSE) 开源；内置字体遵循 SIL Open Font License 1.1（思源宋体、霞鹜文楷、马善政），图标与样式基础使用 Phosphor Icons（MIT）与 Tailwind CSS（MIT）。
+- **开源协议**：本项目基于 [MIT License](LICENSE) 开源；内置字体遵循 SIL Open Font License 1.1（霞鹜文楷、马善政），图标与样式基础使用 Phosphor Icons（MIT）与 Tailwind CSS（MIT）。
 - **反馈与贡献**：欢迎通过 GitHub Issues 提交使用反馈或改进建议；提交 PR 前若涉及样式调整，请同步运行 `python3 tools/build-assets.py` 并保证所有文件为 UTF-8 无 BOM 编码。

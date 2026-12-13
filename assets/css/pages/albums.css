@@ -12,7 +12,7 @@
 .tape-red { background:rgba(180,100,100,0.5) }
 .tape-blue { background:rgba(100,120,150,0.5) }
 .album-info { text-align:center;margin-top:12px }
-.album-title { font-family:var(--font-hand);color:var(--text-main);font-size:1.1rem;font-weight:bold;line-height:1.4;margin:0 }
+.album-title { font-family:var(--font-serif);color:var(--text-main);font-size:1.1rem;font-weight:bold;line-height:1.4;margin:0 }
 .album-meta { font-size:0.75rem;color:var(--text-hint);display:flex;justify-content:center;gap:8px;margin-top:6px;font-family:var(--font-serif) }
 .envelope-card { background:#cbbba0;background-image:repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(0,0,0,0.02) 10px,rgba(0,0,0,0.02) 20px);border:1px solid #bba588 }
 .envelope-card::before,.envelope-card::after { display:none }

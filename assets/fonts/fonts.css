@@ -1,18 +1,10 @@
 /* 岁月博客 · 本地常用字精简合包（SIL OFL 1.1 授权）
-   3 个单文件替代原 593 切片，兼顾古典质感与低并发请求 */
-@font-face {
-  font-family: 'Noto Serif SC';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('noto-serif-sc-400.woff2') format('woff2');
-}
-
+   2 个单文件子集（霞鹜文楷 + 马善政），标题走系统宋体，兼顾古典质感与低并发请求 */
 @font-face {
   font-family: 'LXGW WenKai Screen';
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: fallback;
   src: url('lxgw-wenkai-400.woff2') format('woff2');
 }
 
@@ -20,6 +12,6 @@
   font-family: 'Ma Shan Zheng';
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: fallback;
   src: url('ma-shan-zheng-400.woff2') format('woff2');
 }
