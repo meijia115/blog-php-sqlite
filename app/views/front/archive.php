@@ -110,9 +110,11 @@ $renderChunkBody = static function (array $chunk) use ($renderGroup, $renderYear
 };
 ?>
 <main class="flex-1 tex-paper p-6 md:p-12 shadow-[inset_15px_0_20px_-10px_rgba(0,0,0,0.1)] relative">
-  <header class="page-header"><div class="page-header-title"><h2><?= e(module_name('archive')) ?></h2><p><?= e(module_subtitle('archive')) ?></p></div><div class="page-header-seal"><span class="seal-bg-text">Archive</span><div class="seal-icon" style="transform:rotate(-6deg)">年</div></div></header>
+  <span class="watermark watermark-tl" aria-hidden="true">岁</span>
+  <span class="watermark watermark-br" aria-hidden="true">历</span>
+  <header class="page-header relative z-10"><div class="page-header-title"><h2><?= e(module_name('archive')) ?></h2><p><?= e(module_subtitle('archive')) ?></p></div><div class="page-header-seal"><span class="seal-bg-text">Archive</span><div class="seal-icon" style="transform:rotate(-6deg)">年</div></div></header>
 
-  <div class="filter-bar archive-bar">
+  <div class="filter-bar archive-bar relative z-10">
     <div class="archive-summary">
       <?php if ($totalAll > 0): ?>
         <span class="archive-stat-item">共 <strong><?= (int) $totalPosts ?></strong> 篇日志</span>
@@ -146,7 +148,7 @@ $renderChunkBody = static function (array $chunk) use ($renderGroup, $renderYear
     <?php endif; ?>
   </div>
 
-  <div class="timeline" id="archive-timeline">
+  <div class="timeline relative z-10" id="archive-timeline">
     <?php if (!$batches): ?>
       <div class="empty-state font-hand text-[#787268] py-16 text-center">长卷尚空。</div>
     <?php else: ?>
@@ -192,7 +194,7 @@ $renderChunkBody = static function (array $chunk) use ($renderGroup, $renderYear
   <?php endif; ?>
 
   <?php if ($totalAll > 0): ?>
-    <div id="archive-sentinel" class="archive-scroll-status" data-loaded="<?= isset($firstLoaded) ? $firstLoaded : 0 ?>" data-total="<?= $totalAll ?>">
+    <div id="archive-sentinel" class="archive-scroll-status relative z-10" data-loaded="<?= isset($firstLoaded) ? $firstLoaded : 0 ?>" data-total="<?= $totalAll ?>">
       <?php if (count($batches) > 1): ?>
         <i class="ph ph-scroll"></i> <span>向下滚动继续展卷（已展 <?= $firstLoaded ?> / <?= $totalAll ?> 项）</span>
       <?php else: ?>

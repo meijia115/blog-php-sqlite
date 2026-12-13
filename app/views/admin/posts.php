@@ -193,17 +193,17 @@ View::start('after'); ?>
       <span class="batch-selected"></span>
       <div class="batch-actions"><button type="button" class="btn btn-danger btn-sm" onclick="batchDeleteCategories()"><i class="ph ph-trash"></i> 批量删除</button></div>
     </div>
-    <div class="overflow-x-auto"><table class="admin-table">
+    <div class="overflow-x-auto"><table class="admin-table admin-mobile-cards">
       <thead><tr><th class="w-8"></th><th class="admin-col-main">分类名称</th><th>英文标识</th><th class="w-16">排序</th><th class="w-20">文章数</th><th>操作</th></tr></thead>
       <tbody>
-      <?php if (!$cats): ?><tr><td colspan="6" class="text-center font-hand text-[#787268] py-8">还没有分类，点击右上角「新增分类」添加。</td></tr><?php endif; ?>
+      <?php if (!$cats): ?><tr class="empty-row"><td colspan="6" class="text-center font-hand text-[#787268] py-8">还没有分类，点击右上角「新增分类」添加。</td></tr><?php endif; ?>
       <?php foreach ($cats as $c): ?>
         <tr data-id="<?= (int) $c['id'] ?>" data-name="<?= e($c['name']) ?>" data-slug="<?= e($c['slug']) ?>" data-sort="<?= (int) $c['sort'] ?>">
-          <td><input type="checkbox" value="<?= (int) $c['id'] ?>"></td>
-          <td class="font-serif font-bold"><?= e($c['name']) ?></td>
-          <td><span class="tag tag-red"><?= e($c['slug']) ?></span></td>
-          <td><?= (int) $c['sort'] ?></td>
-          <td><?= (int) ($counts[(int) $c['id']] ?? 0) ?></td>
+          <td class="col-chk"><input type="checkbox" value="<?= (int) $c['id'] ?>"></td>
+          <td class="font-serif font-bold col-title"><?= e($c['name']) ?></td>
+          <td class="col-slug"><span class="tag tag-red"><?= e($c['slug']) ?></span></td>
+          <td class="col-sort col-meta" data-label="排序"><?= (int) $c['sort'] ?></td>
+          <td class="col-count col-meta" data-label="文章"><?= (int) ($counts[(int) $c['id']] ?? 0) ?></td>
           <td class="admin-actions-cell">
             <button type="button" class="btn btn-outline btn-sm" onclick="openCategoryModal(<?= (int) $c['id'] ?>)"><i class="ph ph-pencil"></i> 编辑</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteCategory(<?= (int) $c['id'] ?>)" title="删除"><i class="ph ph-trash"></i></button>

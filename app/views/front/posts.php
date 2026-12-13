@@ -19,7 +19,9 @@ $years = array_keys($groups);
 $firstYear = $years ? $years[0] : 0;
 ?>
 <main class="flex-1 tex-paper flex flex-col shadow-[inset_15px_0_20px_-10px_rgba(0,0,0,0.1)] relative">
-  <div class="flex-1 p-6 md:p-12">
+  <span class="watermark watermark-tl" aria-hidden="true">笔</span>
+  <span class="watermark watermark-br" aria-hidden="true">墨</span>
+  <div class="flex-1 p-6 md:p-12 relative z-10">
     <header class="page-header"><div class="page-header-title"><h2><?= e(module_name('posts')) ?></h2><p><?= e(module_subtitle('posts')) ?></p></div><div class="page-header-seal"><span class="seal-bg-text">Journal</span><div class="seal-icon" style="transform:rotate(-6deg)">录</div></div></header>
 
     <div class="filter-bar">

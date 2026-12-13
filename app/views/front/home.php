@@ -7,8 +7,8 @@
 ?>
 <main class="flex-1 flex flex-col tex-paper p-6 md:p-12 shadow-[inset_15px_0_20px_-10px_rgba(0,0,0,0.1)] relative">
   
-  <span class="watermark watermark-tl">立</span>
-  <span class="watermark watermark-br">印</span>
+  <span class="watermark watermark-tl" aria-hidden="true">惑</span>
+  <span class="watermark watermark-br" aria-hidden="true">印</span>
 
   <header class="page-header page-header-home relative z-10">
     <?php list($cnYear, $cnLunar) = Lunar::heading(); ?>

@@ -1,5 +1,47 @@
 # 更新记录
 
+## v1.2.14（前台全频道水印统一、后台移动卡片全覆盖、打印样式与文档收官）
+- **前台 8 个一级频道统一汉字水印与移动适配**：
+  - 为 `home.php`（「惑 / 印」）、`posts.php`（「笔 / 墨」）、`albums.php`（「光 / 画」）、`drive.php`（「阁 / 存」）、`nav.php`（「径 / 窗」）、`archive.php`（「岁 / 历」）、`guestbook.php`（「客 / 语」）、`todo.php`（「策 / 心」）统一补齐双角宣纸水印（加 `aria-hidden="true"`）与 `relative z-10` 内容层级，确保页头、正文及分页条始终处于水印之上（详情页与 404 页保持纯净无水印）。
+  - 在 `shared.css` 的 `@media (max-width: 640px)` 中缩小手机端水印尺寸与边距，并在 `front.css` 为 `main.tex-paper` 增加 `overflow-x: clip;` 防止倾斜水印引起横向溢出。
+- **后台其余常用表格手机端卡片化（`<= 640px`）**：
+  - 复用 `.admin-mobile-cards` 机制完成网盘文件列表与分类表、相册分类表、导航好站列表与分类表、文章分类表共 6 张后台表格的手机端宣纸卡片化改造（保留网盘合集折叠行/子行显隐与导航空态 `.hidden` 显隐，桌面端布局零改动）。
+- **文章详情页极简打印样式与零碎清理**：
+  - 在 `front.css` 末尾新增 `@media print` 样式：打印时隐藏书脊侧栏、手机顶栏/遮罩、回到顶部、阅读进度条、返回链接、管理员编辑按钮、章节目次、上下篇导航、评论区、水印及模态弹窗/灯箱，重置容器为白底无阴影单栏全宽，并为代码块、图片、引用块设置 `break-inside: avoid`。
+  - 清理 `shared.css` 空的 `.sidebar-foot {}` 与重复 `.font-calli` 声明，优化 `post-edit.php` 标签输入框提示文案。
+- **文档与版本收官**：
+  - 全面重写 `README.md` 并同步补全 `CHANGELOG.md`（v1.2.10–v1.2.14）；升级 `SY_VERSION` 至 `1.2.14` 并重建 `front.bundle.css` 与 `admin.bundle.css`。
+
+## v1.2.13（长短文版式统一、登录人机验证双端对齐修复与手机端后台优化）
+- **长短文版式统一**：
+  - 移除 `app/views/front/post.php` 与 `front.css` 中的 `.post-no-toc` 窄版特例，使所有文章详情页统一遵循主内容区版心与排版规范；保留仅当目录项 `>= 2` 时展示的浮动「章节目次」侧栏。
+- **登录弹窗 Turnstile 人机验证双端对齐修复**：
+  - 手机端收紧 `#password-modal .modal-content` 左右内边距并放宽可用宽度（`width: min(94vw, 380px)`），确保 `>= 360px` 手机直接展示完整横条，不再切换为 `compact` 方块并移除 `.is-compact` 样式。
+  - 重写 `.login-turnstile-box`，去掉固定 `65px` 高度与 `::after` 覆盖边框，根除 Windows 缩放下的底部双线错位；为 `< 300px` 极窄老旧屏幕保留 `flexible` 横条并动态等比缩放居中。
+- **手机端后台管理与触屏热区优化**：
+  - `posts.php` 文章列表启用 `.admin-mobile-cards` 手机端宣纸卡片化布局（勾选/置顶/换行标题、紧凑标签元数据与底置操作栏）；`comments.php` 留言卡片补充 `.cmt-card-actions` 虚线分隔与分组间距优化。
+  - 优化 `<= 640px` 下的 `.admin-toolbar`、`.sy-select`、`.admin-search-input` 全宽适配与后台弹窗尺寸；在 `@media (pointer: coarse)` 下放宽 `.btn-sm`、`.pin-btn`、`button.secret-eye-btn`、`.cmt-reply-btn`、`.mobile-menu-btn` 与 `button.spine-close-btn` 触控热区。
+
+## v1.2.12（后台低频设置折叠、静态面板去闪白与前台长文版心优化）
+- **后台设置精简与低频项折叠**：
+  - 将系统设置收敛为主页签结构，收起黑名单、邮件通知、可信反代、Turnstile 密钥配置及备份说明等低频项至可展开的 `.sy-accordion` 折叠手风琴组件，并增加未保存改动红点指示与状态摘要同步。
+- **视觉与交互体验打磨**：
+  - 优化前后台静态面板切换与加载过渡，减少闪白感；同步微调前台长文版心阅读间距、评论区表单按钮反馈与编辑页辅助样式。
+
+## v1.2.11（死代码清理、前后台 CSS/JS 拆包合并与安全加固）
+- **前后台静态资源拆包与合并打包**：
+  - 新增零依赖构建脚本 `tools/build-assets.py`，将前台与后台样式分别合并打包为 `assets/css/front.bundle.css` 与 `assets/css/admin.bundle.css`。
+  - 将后台通用脚本从 `core.js` 拆分为 `assets/js/admin-core.js`，前台仅加载精简后的 `core.js`，待办与网盘预览逻辑进一步按需拆分至页面脚本。
+- **代码精简与安全加固**：
+  - 清理未引用的 PHP 控制器/模型/辅助方法与冗余 CSS；补充请求与邮件发送、本机存储路径校验等细节加固。
+
+## v1.2.10（安全提速底盘、字体精简与上传校验修复）
+- **本地字体极简化提速**：
+  - 将 `assets/fonts/` 精简为 `fonts.css` 与 3 个轻量 `.woff2` 子集（思源宋体、霞鹜文楷、马善政），大幅缩减磁盘占用与首次加载请求数。
+- **安全与上传点校验加固**：
+  - 新增后台「访客真实 IP 来源（`ip_header_mode`）」四模式配置（直连默认 / Cloudflare / Nginx 反代 / 多级 XFF），配合 `Http` 出站校验、`Backup` 与 `Upload` 文件校验补丁进一步堵截伪造与高危上传风险。
+  - 加固 `nginx.conf.example` 敏感文件与上传脚本拦截规则，修复部分页面布局与样式细节。
+
 ## v1.2.9（前台全站滚动条槽位锁定与访客留言板布局稳定性修复）
 - **切页横向跳动与视觉宽窄不一致修复**：
   - 在 `shared.css` 中为 `html` 增加 `scrollbar-gutter: stable; scroll-behavior: smooth;`，确保不足一屏与超过一屏的页面（如访客留言与岁月日志、生活相册、个人网盘之间切换，以及打开灯箱锁定 `body` 滚动时）始终保留一致的纵向滚动条槽位，消除居中书本容器的左右跳动与实际宽度偏移

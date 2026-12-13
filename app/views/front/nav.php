@@ -5,16 +5,18 @@
  */
 ?>
 <main class="flex-1 tex-paper p-6 md:p-12 shadow-[inset_15px_0_20px_-10px_rgba(0,0,0,0.1)] relative">
-  <header class="page-header"><div class="page-header-title"><h2><?= e(module_name('nav')) ?></h2><p><?= e(module_subtitle('nav')) ?></p></div><div class="page-header-seal"><span class="seal-bg-text">Link</span><div class="seal-icon" style="transform:rotate(6deg)">引</div></div></header>
-  <div class="filter-bar">
+  <span class="watermark watermark-tl" aria-hidden="true">径</span>
+  <span class="watermark watermark-br" aria-hidden="true">窗</span>
+  <header class="page-header relative z-10"><div class="page-header-title"><h2><?= e(module_name('nav')) ?></h2><p><?= e(module_subtitle('nav')) ?></p></div><div class="page-header-seal"><span class="seal-bg-text">Link</span><div class="seal-icon" style="transform:rotate(6deg)">引</div></div></header>
+  <div class="filter-bar relative z-10">
     <div class="filter-group"><span class="filter-label">分类索引：</span><a class="index-link active" href="#all" data-nav-index="all">全部</a>
       <?php foreach ($groups as $g): ?><span class="filter-separator">/</span><a class="index-link" href="#nav-group-<?= (int) $g['id'] ?>" data-nav-index="<?= (int) $g['id'] ?>"><?= e($g['name']) ?></a><?php endforeach; ?></div>
     <div class="front-search-form relative"><i class="ph ph-magnifying-glass absolute left-0 top-1/2 -translate-y-1/2 text-[#787268]"></i><input type="search" id="nav-search" placeholder="搜索名帖..." class="vintage-search pl-6"></div>
   </div>
-  <?php if (!$groups): ?><div class="empty-state font-hand text-[#787268] py-16 text-center">名帖尚空。</div><?php endif; ?>
-  <div class="empty-state font-hand text-[#787268] py-16 text-center hidden" id="nav-filter-empty">没有找到符合条件的好站，换个词试试？<button type="button" class="text-theme-red underline ml-2 bg-transparent border-0 cursor-pointer font-hand" onclick="resetNavFilter()">重置筛选</button></div>
+  <?php if (!$groups): ?><div class="empty-state font-hand text-[#787268] py-16 text-center relative z-10">名帖尚空。</div><?php endif; ?>
+  <div class="empty-state font-hand text-[#787268] py-16 text-center hidden relative z-10" id="nav-filter-empty">没有找到符合条件的好站，换个词试试？<button type="button" class="text-theme-red underline ml-2 bg-transparent border-0 cursor-pointer font-hand" onclick="resetNavFilter()">重置筛选</button></div>
   <?php $first = true; foreach ($groups as $g): ?>
-    <details open id="nav-group-<?= (int) $g['id'] ?>" data-cat="<?= (int) $g['id'] ?>" class="nav-group mb-6<?= $g['private'] ? ' section-private' : '' ?>"><summary><div class="section-header flex items-center gap-3 mb-3 <?= $first ? 'mt-2' : 'mt-6' ?> text-xl font-bold font-serif text-[#2c2c2c]"><i class="ph ph-caret-right icon-arrow"></i><span><?= e($g['name']) ?></span><span class="section-count text-sm font-normal text-theme-red opacity-70 font-hand">&nbsp;(共 <?= count($g['sites']) ?> 站)</span><?= $g['private'] ? '<i class="ph ph-lock text-xs text-[#787268]" title="私有分类"></i>' : '' ?></div></summary>
+    <details open id="nav-group-<?= (int) $g['id'] ?>" data-cat="<?= (int) $g['id'] ?>" class="nav-group mb-6<?= $g['private'] ? ' section-private' : '' ?> relative z-10"><summary><div class="section-header flex items-center gap-3 mb-3 <?= $first ? 'mt-2' : 'mt-6' ?> text-xl font-bold font-serif text-[#2c2c2c]"><i class="ph ph-caret-right icon-arrow"></i><span><?= e($g['name']) ?></span><span class="section-count text-sm font-normal text-theme-red opacity-70 font-hand">&nbsp;(共 <?= count($g['sites']) ?> 站)</span><?= $g['private'] ? '<i class="ph ph-lock text-xs text-[#787268]" title="私有分类"></i>' : '' ?></div></summary>
       <?php if (!$g['sites']): ?>
         <p class="font-hand text-sm text-[#787268] py-3 pl-2">此分类下暂无好站。</p>
       <?php else: ?>

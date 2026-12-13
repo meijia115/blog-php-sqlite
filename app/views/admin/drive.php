@@ -255,7 +255,7 @@ $hasFilter = $catParam !== '' || $typeFilter !== '' || $q !== '';
     </form>
     <div class="batch-bar"><input type="checkbox" onchange="toggleAll(this,'#tab-files')"><span>全选</span><span class="batch-count">共 <?= (int) ($result['total_units'] ?? $result['total']) ?> 项<?= ((int) ($result['total_units'] ?? $result['total']) !== (int) $result['total']) ? '（含 ' . (int) $result['total'] . ' 个文件）' : '' ?></span><span class="batch-selected"></span>
       <div class="batch-actions"><?php if (!empty($hasCollections)): ?><button type="button" class="btn btn-outline btn-sm" id="drive-expand-all" onclick="toggleAllDriveCollections()" data-expanded="<?= $q !== '' ? '1' : '0' ?>"><i class="ph <?= $q !== '' ? 'ph-arrows-in-line-vertical' : 'ph-arrows-out-line-vertical' ?>"></i> <?= $q !== '' ? '收起全部合集' : '展开全部合集' ?></button><?php endif; ?><button type="button" class="btn btn-outline btn-sm" onclick="batchMove()">批量移动</button><button type="button" class="btn btn-danger btn-sm" onclick="batchDeleteDriveFiles()"><i class="ph ph-trash"></i> 批量删除</button></div></div>
-    <div class="overflow-x-auto"><table class="admin-table">
+    <div class="overflow-x-auto"><table class="admin-table admin-mobile-cards">
       <thead><tr><th class="w-8"></th><th class="admin-col-main">文件名</th><th>分类</th><th title="文件权限随所属分类">权限</th><th>大小与下载</th><th>存储与时间</th><th>操作</th></tr></thead>
       <tbody>
       <?php
@@ -269,8 +269,8 @@ $hasFilter = $catParam !== '' || $typeFilter !== '' || $q !== '';
             $chkChange = $groupId !== '' ? 'syncDriveGroupCheckbox(\'' . e($groupId) . '\')' : 'syncDriveBatchUI()';
             ?>
         <tr<?= $trCls !== '' ? ' class="' . e($trCls) . '"' : '' ?><?= $groupId !== '' ? ' data-group="' . e($groupId) . '"' : '' ?> data-id="<?= (int) $f['id'] ?>" data-hidden="<?= $isHidden ? '1' : '0' ?>" data-json="<?= e(json_encode($fj, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES)) ?>">
-          <td><input type="checkbox" class="drive-file-chk"<?= $groupId !== '' ? ' data-group="' . e($groupId) . '"' : '' ?> value="<?= (int) $f['id'] ?>" onchange="<?= $chkChange ?>"></td>
-          <td>
+          <td class="col-chk"><input type="checkbox" class="drive-file-chk"<?= $groupId !== '' ? ' data-group="' . e($groupId) . '"' : '' ?> value="<?= (int) $f['id'] ?>" onchange="<?= $chkChange ?>"></td>
+          <td class="col-title">
             <div class="drive-title-row<?= $groupId !== '' ? ' drive-child-row' : '' ?>">
               <?php if ($groupId !== ''): ?><span class="drive-child-idx"><?= sprintf('%02d', $seqNo) ?></span><?php endif; ?>
               <a class="admin-title-link" href="<?= url('drive-file', ['id' => $f['id']]) ?>" target="_blank"><i class="ph <?= Upload::icon((string) $f['file_type']) ?> text-[#bfa57d]"></i> <?= e($f['name']) ?></a>
@@ -282,13 +282,13 @@ $hasFilter = $catParam !== '' || $typeFilter !== '' || $q !== '';
               <div class="drive-col-row"><span class="drive-col-badge" title="所属合集 / 专辑"><i class="ph ph-books"></i> <?= e($f['collection']) ?></span></div>
             <?php endif; ?>
           </td>
-          <td><span class="tag tag-red"><?= e($f['category_name'] ?: '未分类') ?></span></td>
-          <td class="whitespace-nowrap"><?= $perm[($f['category_visibility'] ?? 'public') === 'private' ? 'private' : 'public'] ?></td>
-          <td class="whitespace-nowrap">
+          <td class="col-cat"><span class="tag tag-red"><?= e($f['category_name'] ?: '未分类') ?></span></td>
+          <td class="whitespace-nowrap col-perm"><?= $perm[($f['category_visibility'] ?? 'public') === 'private' ? 'private' : 'public'] ?></td>
+          <td class="whitespace-nowrap col-meta col-size">
             <div class="drive-dual-main"><?= e(Storage::human((int) $f['size'])) ?></div>
             <div class="drive-dual-sub"><?= (int) $f['downloads'] ?> 次下载</div>
           </td>
-          <td class="whitespace-nowrap">
+          <td class="whitespace-nowrap col-meta col-storage">
             <div class="drive-dual-main"><?= e($f['storage_name'] ?: '（已删除）') ?></div>
             <div class="drive-dual-sub"><?= e(Time::date($f['created_at'])) ?></div>
           </td>
@@ -299,7 +299,7 @@ $hasFilter = $catParam !== '' || $typeFilter !== '' || $q !== '';
             <?php
         };
       ?>
-      <?php if (!$units): ?><tr><td colspan="7" class="text-center font-hand text-[#787268] py-8"><?= $hasFilter ? '没有符合条件的文件。<a href="' . e(url('admin/drive')) . '" class="text-[#8b3a3a] underline ml-1">重置筛选</a>' : '还没有文件，点击右上角「上传文件」添加。' ?></td></tr><?php endif; ?>
+      <?php if (!$units): ?><tr class="empty-row"><td colspan="7" class="text-center font-hand text-[#787268] py-8"><?= $hasFilter ? '没有符合条件的文件。<a href="' . e(url('admin/drive')) . '" class="text-[#8b3a3a] underline ml-1">重置筛选</a>' : '还没有文件，点击右上角「上传文件」添加。' ?></td></tr><?php endif; ?>
       <?php foreach ($units as $u): ?>
         <?php if (!empty($u['is_collection'])): ?>
           <?php
@@ -310,8 +310,8 @@ $hasFilter = $catParam !== '' || $typeFilter !== '' || $q !== '';
             $isPrivCat = ($u['category_visibility'] ?? 'public') === 'private';
           ?>
           <tr class="drive-col-group<?= $expanded ? ' is-expanded' : '' ?>" data-group="<?= e($gid) ?>">
-            <td><input type="checkbox" class="drive-col-chk" data-group="<?= e($gid) ?>" onchange="toggleDriveCollectionChecks(this)" title="全选或取消整个合集（共 <?= count($items) ?> 个文件）"></td>
-            <td>
+            <td class="col-chk"><input type="checkbox" class="drive-col-chk" data-group="<?= e($gid) ?>" onchange="toggleDriveCollectionChecks(this)" title="全选或取消整个合集（共 <?= count($items) ?> 个文件）"></td>
+            <td class="col-title">
               <div class="drive-title-row">
                 <button type="button" class="drive-col-toggle" onclick="toggleDriveCollection('<?= e($gid) ?>')" aria-expanded="<?= $expanded ? 'true' : 'false' ?>">
                   <i class="ph ph-caret-right drive-col-caret"></i>
@@ -322,13 +322,13 @@ $hasFilter = $catParam !== '' || $typeFilter !== '' || $q !== '';
                 <?php if ((int) $u['hidden_count'] > 0): ?><span class="drive-hidden-badge"><i class="ph ph-eye-slash"></i> <?= (int) $u['hidden_count'] ?> 隐藏</span><?php endif; ?>
               </div>
             </td>
-            <td><span class="tag tag-red"><?= e($u['category_name'] ?: '未分类') ?></span></td>
-            <td class="whitespace-nowrap"><?= $perm[$isPrivCat ? 'private' : 'public'] ?></td>
-            <td class="whitespace-nowrap">
+            <td class="col-cat"><span class="tag tag-red"><?= e($u['category_name'] ?: '未分类') ?></span></td>
+            <td class="whitespace-nowrap col-perm"><?= $perm[$isPrivCat ? 'private' : 'public'] ?></td>
+            <td class="whitespace-nowrap col-meta col-size">
               <div class="drive-dual-main"><?= e(Storage::human((int) $u['total_size'])) ?></div>
               <div class="drive-dual-sub"><?= (int) $u['total_downloads'] ?> 次下载</div>
             </td>
-            <td class="whitespace-nowrap">
+            <td class="whitespace-nowrap col-meta col-storage">
               <div class="drive-dual-main"><?= e($u['storage_name']) ?></div>
               <div class="drive-dual-sub"><?= e(Time::date($u['latest_at'])) ?></div>
             </td>
@@ -356,19 +356,19 @@ $hasFilter = $catParam !== '' || $typeFilter !== '' || $q !== '';
     </div>
     <div class="batch-bar"><input type="checkbox" onchange="toggleAll(this,'#tab-category')"><span>全选</span><span class="batch-count">共 <?= count($cats) ?> 个分类</span><span class="batch-selected"></span>
       <div class="batch-actions"><button type="button" class="btn btn-danger btn-sm" onclick="batchDeleteDriveCategories()"><i class="ph ph-trash"></i> 批量删除</button></div></div>
-    <div class="overflow-x-auto"><table class="admin-table">
+    <div class="overflow-x-auto"><table class="admin-table admin-mobile-cards">
       <thead><tr><th class="w-8"></th><th class="admin-col-main">分类名称</th><th>英文标识</th><th class="admin-col-path">存储路径</th><th class="w-16">排序</th><th class="w-20">权限</th><th class="w-24">文件数</th><th>操作</th></tr></thead>
       <tbody>
-      <?php if (!$cats): ?><tr><td colspan="8" class="text-center font-hand text-[#787268] py-8">还没有分类，点击右上角「新增分类」添加。</td></tr><?php endif; ?>
+      <?php if (!$cats): ?><tr class="empty-row"><td colspan="8" class="text-center font-hand text-[#787268] py-8">还没有分类，点击右上角「新增分类」添加。</td></tr><?php endif; ?>
       <?php foreach ($cats as $c): ?>
         <tr data-json="<?= e(json_encode(['id' => (int) $c['id'], 'name' => $c['name'], 'slug' => $c['slug'], 'sort' => (int) $c['sort'], 'visibility' => $c['visibility'], 'path' => $c['path']], JSON_UNESCAPED_UNICODE)) ?>">
-          <td><input type="checkbox" value="<?= (int) $c['id'] ?>"></td>
-          <td class="font-serif font-bold"><?= e($c['name']) ?></td>
-          <td><span class="tag tag-red"><?= e($c['slug']) ?></span></td>
-          <td><span class="path-badge"><?= e(StoragePath::dir($root . '/' . $c['path'])) ?></span></td>
-          <td><?= (int) $c['sort'] ?></td>
-          <td class="whitespace-nowrap"><?= $perm[$c['visibility'] === 'private' ? 'private' : 'public'] ?></td>
-          <td class="whitespace-nowrap"><?= (int) ($stats[(int) $c['id']]['n'] ?? 0) ?> · <?= e(Storage::human((int) ($stats[(int) $c['id']]['s'] ?? 0))) ?></td>
+          <td class="col-chk"><input type="checkbox" value="<?= (int) $c['id'] ?>"></td>
+          <td class="font-serif font-bold col-title"><?= e($c['name']) ?></td>
+          <td class="col-slug"><span class="tag tag-red"><?= e($c['slug']) ?></span></td>
+          <td class="col-path"><span class="path-badge"><?= e(StoragePath::dir($root . '/' . $c['path'])) ?></span></td>
+          <td class="col-sort col-meta" data-label="排序"><?= (int) $c['sort'] ?></td>
+          <td class="whitespace-nowrap col-perm"><?= $perm[$c['visibility'] === 'private' ? 'private' : 'public'] ?></td>
+          <td class="whitespace-nowrap col-count col-meta" data-label="文件"><?= (int) ($stats[(int) $c['id']]['n'] ?? 0) ?> · <?= e(Storage::human((int) ($stats[(int) $c['id']]['s'] ?? 0))) ?></td>
           <td class="admin-actions-cell"><button type="button" class="btn btn-outline btn-sm" onclick="openCategory(this)"><i class="ph ph-pencil"></i> 编辑</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteCats('<?= (int) $c['id'] ?>')" title="删除"><i class="ph ph-trash"></i></button></td>
         </tr>
       <?php endforeach; ?>

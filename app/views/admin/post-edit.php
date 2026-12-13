@@ -393,7 +393,7 @@ View::start('after'); ?>
         </div>
         <div class="form-group attr-field-full">
           <label for="post-tags">文章标签（选填，多个标签可用中/英文逗号隔开）</label>
-          <input type="text" class="form-input" name="tags" id="post-tags" value="<?= e($tagsVal) ?>" maxlength="500" placeholder="如：随笔, 读书, 三十而立（或点击工具栏 AI 助手自动生成）" oninput="syncAttrPills()">
+          <input type="text" class="form-input" name="tags" id="post-tags" value="<?= e($tagsVal) ?>" maxlength="500" placeholder="如：随笔, 读书, 生活（或点击工具栏 AI 助手自动生成）" oninput="syncAttrPills()">
         </div>
         <div class="form-group attr-field-full">
           <label for="post-excerpt">内容摘要（选填，留空则在保存时自动从正文提取前 120 字）</label>

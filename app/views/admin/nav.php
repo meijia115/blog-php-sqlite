@@ -95,21 +95,21 @@ View::start('after'); ?>
     </div>
     <div class="batch-bar"><input type="checkbox" onchange="toggleAll(this,'#tab-site')"><span>全选</span><span class="batch-count">共 <?= count($sites) ?> 个好站</span><span class="batch-selected"></span>
       <div class="batch-actions"><button type="button" class="btn btn-outline btn-sm" onclick="batchMoveNavSites()">批量移动</button><button type="button" class="btn btn-danger btn-sm" onclick="batchDeleteNavSites()"><i class="ph ph-trash"></i> 批量删除</button></div></div>
-    <div class="overflow-x-auto"><table class="admin-table">
+    <div class="overflow-x-auto"><table class="admin-table admin-mobile-cards">
       <thead><tr><th class="w-8"></th><th class="w-8"></th><th class="admin-col-main">好站</th><th class="admin-col-url">网址</th><th>分类</th><th class="w-16">排序</th><th class="w-20" title="好站权限跟随所属分类">权限</th><th>操作</th></tr></thead>
       <tbody id="site-tbody">
-      <?php if (!$sites): ?><tr><td colspan="8" class="text-center font-hand text-[#787268] py-8">还没有好站，点击右上角「添加好站」添加。</td></tr><?php endif; ?>
-      <tr id="site-filter-empty" class="hidden"><td colspan="8" class="text-center font-hand text-[#787268] py-8">没有找到符合条件的好站。<button type="button" class="text-[#8b3a3a] underline ml-2 bg-transparent border-0 cursor-pointer font-hand" onclick="resetSiteFilter()">重置筛选</button></td></tr>
+      <?php if (!$sites): ?><tr class="empty-row"><td colspan="8" class="text-center font-hand text-[#787268] py-8">还没有好站，点击右上角「添加好站」添加。</td></tr><?php endif; ?>
+      <tr id="site-filter-empty" class="empty-row hidden"><td colspan="8" class="text-center font-hand text-[#787268] py-8">没有找到符合条件的好站。<button type="button" class="text-[#8b3a3a] underline ml-2 bg-transparent border-0 cursor-pointer font-hand" onclick="resetSiteFilter()">重置筛选</button></td></tr>
       <?php foreach ($sites as $s): ?>
         <tr draggable="true" data-id="<?= (int) $s['id'] ?>" data-cat="<?= (int) $s['category_id'] ?>" data-search="<?= e(mb_strtolower($s['title'] . ' ' . $s['description'] . ' ' . $s['url'])) ?>"
             data-json="<?= e(json_encode(['id' => (int) $s['id'], 'title' => $s['title'], 'url' => $s['url'], 'category_id' => (int) $s['category_id'], 'sort' => (int) $s['sort'], 'visibility' => $s['visibility'], 'description' => $s['description'], 'icon' => $s['icon']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
-          <td><input type="checkbox" value="<?= (int) $s['id'] ?>"></td>
-          <td class="drag-handle" title="拖动排序"><i class="ph ph-dots-six-vertical"></i></td>
-          <td><div class="flex items-center gap-2"><?php if ((string) $s['favicon'] !== ''): ?><img src="<?= e($s['favicon']) ?>" alt="" class="site-favicon-sm"><?php else: ?><i class="ph <?= e($s['icon'] ?: 'ph-globe-simple') ?> text-[#bfa57d]"></i><?php endif; ?><span class="font-serif font-bold"><?= e($s['title']) ?></span></div><?php if ((string) $s['description'] !== ''): ?><div class="text-xs text-[#787268] font-hand mt-0.5"><?= e($s['description']) ?></div><?php endif; ?></td>
-          <td class="text-xs"><a class="admin-title-link nav-url-link" href="<?= e($s['url']) ?>" target="_blank" rel="noopener noreferrer" title="<?= e($s['url']) ?>"><?= e($s['url']) ?></a></td>
-          <td><span class="tag tag-red"><?= e($s['category_name'] ?: '未分类') ?></span></td>
-          <td><?= (int) $s['sort'] ?></td>
-          <td class="whitespace-nowrap"><?= $perm[($s['category_visibility'] ?? 'public') === 'private' ? 'private' : 'public'] ?></td>
+          <td class="col-chk"><input type="checkbox" value="<?= (int) $s['id'] ?>"></td>
+          <td class="drag-handle col-drag" title="拖动排序"><i class="ph ph-dots-six-vertical"></i></td>
+          <td class="col-title"><div class="flex items-center gap-2"><?php if ((string) $s['favicon'] !== ''): ?><img src="<?= e($s['favicon']) ?>" alt="" class="site-favicon-sm"><?php else: ?><i class="ph <?= e($s['icon'] ?: 'ph-globe-simple') ?> text-[#bfa57d]"></i><?php endif; ?><span class="font-serif font-bold"><?= e($s['title']) ?></span></div><?php if ((string) $s['description'] !== ''): ?><div class="text-xs text-[#787268] font-hand mt-0.5"><?= e($s['description']) ?></div><?php endif; ?></td>
+          <td class="text-xs col-url"><a class="admin-title-link nav-url-link" href="<?= e($s['url']) ?>" target="_blank" rel="noopener noreferrer" title="<?= e($s['url']) ?>"><?= e($s['url']) ?></a></td>
+          <td class="col-cat"><span class="tag tag-red"><?= e($s['category_name'] ?: '未分类') ?></span></td>
+          <td class="col-sort col-meta" data-label="排序"><?= (int) $s['sort'] ?></td>
+          <td class="whitespace-nowrap col-perm"><?= $perm[($s['category_visibility'] ?? 'public') === 'private' ? 'private' : 'public'] ?></td>
           <td class="admin-actions-cell"><button type="button" class="btn btn-outline btn-sm" onclick="openSite(this)"><i class="ph ph-pencil"></i> 编辑</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteSites('<?= (int) $s['id'] ?>')" title="删除"><i class="ph ph-trash"></i></button></td>
         </tr>
       <?php endforeach; ?>
@@ -124,14 +124,14 @@ View::start('after'); ?>
     </div>
     <div class="batch-bar"><input type="checkbox" onchange="toggleAll(this,'#tab-cat')"><span>全选</span><span class="batch-count">共 <?= count($cats) ?> 个分类</span><span class="batch-selected"></span>
       <div class="batch-actions"><button type="button" class="btn btn-danger btn-sm" onclick="batchDeleteNavCats()"><i class="ph ph-trash"></i> 批量删除</button></div></div>
-    <div class="overflow-x-auto"><table class="admin-table">
+    <div class="overflow-x-auto"><table class="admin-table admin-mobile-cards">
       <thead><tr><th class="w-8"></th><th class="admin-col-main">分类名称</th><th>英文标识</th><th class="w-16">排序</th><th class="w-20">好站数</th><th class="w-20">权限</th><th>操作</th></tr></thead>
       <tbody>
-      <?php if (!$cats): ?><tr><td colspan="7" class="text-center font-hand text-[#787268] py-8">还没有分类，点击右上角「新增分类」添加。</td></tr><?php endif; ?>
+      <?php if (!$cats): ?><tr class="empty-row"><td colspan="7" class="text-center font-hand text-[#787268] py-8">还没有分类，点击右上角「新增分类」添加。</td></tr><?php endif; ?>
       <?php foreach ($cats as $c): ?>
         <tr data-json="<?= e(json_encode(['id' => (int) $c['id'], 'name' => $c['name'], 'slug' => $c['slug'], 'sort' => (int) $c['sort'], 'visibility' => $c['visibility']], JSON_UNESCAPED_UNICODE)) ?>">
-          <td><input type="checkbox" value="<?= (int) $c['id'] ?>"></td><td class="font-serif font-bold"><?= e($c['name']) ?></td><td><span class="tag tag-red"><?= e($c['slug']) ?></span></td><td><?= (int) $c['sort'] ?></td><td><?= (int) ($counts[(int) $c['id']] ?? 0) ?></td>
-          <td class="whitespace-nowrap"><?= $perm[$c['visibility'] === 'private' ? 'private' : 'public'] ?></td>
+          <td class="col-chk"><input type="checkbox" value="<?= (int) $c['id'] ?>"></td><td class="font-serif font-bold col-title"><?= e($c['name']) ?></td><td class="col-slug"><span class="tag tag-red"><?= e($c['slug']) ?></span></td><td class="col-sort col-meta" data-label="排序"><?= (int) $c['sort'] ?></td><td class="col-count col-meta" data-label="好站"><?= (int) ($counts[(int) $c['id']] ?? 0) ?></td>
+          <td class="whitespace-nowrap col-perm"><?= $perm[$c['visibility'] === 'private' ? 'private' : 'public'] ?></td>
           <td class="admin-actions-cell"><button type="button" class="btn btn-outline btn-sm" onclick="openCat(this)"><i class="ph ph-pencil"></i> 编辑</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteCats('<?= (int) $c['id'] ?>')" title="删除"><i class="ph ph-trash"></i></button></td>
         </tr>
       <?php endforeach; ?>

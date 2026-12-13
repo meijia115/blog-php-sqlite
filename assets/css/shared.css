@@ -1277,6 +1277,8 @@ body:not(.is-admin) .section-private { display: none !important; }
    17. 分页 (Pagination)
    ------------------------------------------------------------------- */
 .pagination {
+  position: relative;
+  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -2634,6 +2636,8 @@ details > summary::-webkit-details-marker { display: none; }
   .article-body { font-size: 1rem; line-height: 1.85; letter-spacing: 0.02em; text-align: left; }
   .article-body blockquote { padding: 0.85rem 1rem; margin: 1.35rem 0; }
   .article-body img, .sy-article-img-wrap { max-width: 100%; padding: 5px; }
+  .watermark-tl { top: 20px; left: 20px; font-size: 4.25rem; }
+  .watermark-br { bottom: 28px; right: 20px; font-size: 3.75rem; }
 }
 
 /* 登录 / 解锁弹窗：手机与平板端自适应与防裁切 */
@@ -2808,10 +2812,8 @@ details > summary::-webkit-details-marker { display: none; }
 .spine-head { border-bottom: 1px solid rgba(220, 211, 178, 0.12); }
 .spine-en { color: #9c917b; border-top: 1px solid rgba(220, 211, 178, 0.12); }
 .spine-foot { color: #8c816c; border-top: 1px solid rgba(220, 211, 178, 0.1); }
-.sidebar-foot { }
 .page-header-home { margin-bottom: 2rem; }
 .front-search-form .vintage-search { padding-left: 1.55rem; }
-.font-calli { font-family: var(--font-calli); }
 
 /* 登录弹窗：用户名与密码两个输入框 */
 .modal-username-input { letter-spacing: 0.1em; margin-bottom: 0.75rem; }

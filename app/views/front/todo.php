@@ -13,7 +13,9 @@ $icons = [1 => 'ph-fire', 2 => 'ph-compass', 3 => 'ph-clock', 4 => 'ph-feather']
 <div id="pomodoro-overlay" class="pomodoro-overlay hidden"><button type="button" class="pomodoro-exit"><i class="ph ph-x"></i> 退出专注</button><div class="pomodoro-timer">25:00</div><div class="pomodoro-phase font-hand">专注 · 第 1 轮</div><div class="pomodoro-controls"><button type="button" class="pomodoro-btn">开始</button><button type="button" class="pomodoro-btn">重置</button></div></div>
 
 <main class="flex-1 tex-paper p-6 md:p-12 shadow-[inset_15px_0_20px_-10px_rgba(0,0,0,0.1)] relative todo-main">
-  <header class="page-header page-header-todo">
+  <span class="watermark watermark-tl" aria-hidden="true">策</span>
+  <span class="watermark watermark-br" aria-hidden="true">心</span>
+  <header class="page-header page-header-todo relative z-10">
     <div class="page-header-title">
       <h2><?= e(module_name('todo')) ?></h2>
       <p><?= e(module_subtitle('todo')) ?></p>
@@ -27,13 +29,13 @@ $icons = [1 => 'ph-fire', 2 => 'ph-compass', 3 => 'ph-clock', 4 => 'ph-feather']
     </div>
   </header>
 
-  <div class="mobile-quadrant-tabs">
+  <div class="mobile-quadrant-tabs relative z-10">
     <?php foreach ($quadrants as $n => $q): ?>
       <button type="button" class="mq-tab q<?= $n ?><?= $n === 1 ? ' active' : '' ?>" onclick="switchMobileQuadrant('<?= $n ?>',this)"><?= e($q['name']) ?></button>
     <?php endforeach; ?>
   </div>
 
-  <div class="quadrant-grid<?= $admin ? ' is-editable' : '' ?>" id="todo-board">
+  <div class="quadrant-grid<?= $admin ? ' is-editable' : '' ?> relative z-10" id="todo-board">
     <?php foreach ($quadrants as $n => $q): ?>
       <?php
       $list = $todos[$n] ?? [];
@@ -89,7 +91,7 @@ $icons = [1 => 'ph-fire', 2 => 'ph-compass', 3 => 'ph-clock', 4 => 'ph-feather']
     <?php endforeach; ?>
   </div>
 
-  <div class="todo-board-foot">
+  <div class="todo-board-foot relative z-10">
     <button type="button" id="btn-toggle-done" class="todo-done-toggle" aria-pressed="false">
       <i class="ph ph-eye-slash"></i>
       <span>隐藏已办</span>

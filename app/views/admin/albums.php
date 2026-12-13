@@ -437,19 +437,19 @@ View::start('after'); ?>
       </div>
     </div>
     <div class="batch-bar"><input type="checkbox" onchange="toggleAll(this,'#tab-category')"><span>全选</span><span class="batch-count">共 <?= count($cats) ?> 个分类</span><span class="batch-selected"></span><div class="batch-actions"><button type="button" class="btn btn-danger btn-sm" onclick="batchDeleteAlbumCategories()"><i class="ph ph-trash"></i> 批量删除</button></div></div>
-    <div class="overflow-x-auto"><table class="admin-table">
+    <div class="overflow-x-auto"><table class="admin-table admin-mobile-cards">
       <thead><tr><th class="w-8"></th><th class="admin-col-main">分类名称</th><th>英文标识</th><th class="admin-col-path">存储路径</th><th class="w-16">排序</th><th class="w-20">相册数</th><th class="w-20">照片数</th><th>操作</th></tr></thead>
       <tbody>
-      <?php if (!$cats): ?><tr><td colspan="8" class="text-center font-hand text-[#787268] py-8">还没有分类，点击右上角「新增分类」添加。</td></tr><?php endif; ?>
+      <?php if (!$cats): ?><tr class="empty-row"><td colspan="8" class="text-center font-hand text-[#787268] py-8">还没有分类，点击右上角「新增分类」添加。</td></tr><?php endif; ?>
       <?php foreach ($cats as $c): ?>
         <tr data-id="<?= (int) $c['id'] ?>" data-name="<?= e($c['name']) ?>" data-slug="<?= e($c['slug']) ?>" data-sort="<?= (int) $c['sort'] ?>" data-path="<?= e($c['path']) ?>">
-          <td><input type="checkbox" value="<?= (int) $c['id'] ?>"></td>
-          <td><span class="font-serif font-bold text-[#2c2c2c]"><?= e($c['name']) ?></span></td>
-          <td><span class="tag tag-red"><?= e($c['slug']) ?></span></td>
-          <td><span class="path-badge"><?= e(StoragePath::dir($root . '/' . $c['path'])) ?></span></td>
-          <td><?= (int) $c['sort'] ?></td>
-          <td><?= (int) ($stats[(int) $c['id']]['n'] ?? 0) ?></td>
-          <td><?= (int) ($stats[(int) $c['id']]['p'] ?? 0) ?></td>
+          <td class="col-chk"><input type="checkbox" value="<?= (int) $c['id'] ?>"></td>
+          <td class="col-title"><span class="font-serif font-bold text-[#2c2c2c]"><?= e($c['name']) ?></span></td>
+          <td class="col-slug"><span class="tag tag-red"><?= e($c['slug']) ?></span></td>
+          <td class="col-path"><span class="path-badge"><?= e(StoragePath::dir($root . '/' . $c['path'])) ?></span></td>
+          <td class="col-sort col-meta" data-label="排序"><?= (int) $c['sort'] ?></td>
+          <td class="col-count col-meta" data-label="相册"><?= (int) ($stats[(int) $c['id']]['n'] ?? 0) ?></td>
+          <td class="col-count col-meta" data-label="照片"><?= (int) ($stats[(int) $c['id']]['p'] ?? 0) ?></td>
           <td class="admin-actions-cell"><button type="button" class="btn btn-outline btn-sm" onclick="openCategoryModal(<?= (int) $c['id'] ?>)"><i class="ph ph-pencil"></i> 编辑</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteCats('<?= (int) $c['id'] ?>')" title="删除"><i class="ph ph-trash"></i></button></td>
         </tr>
       <?php endforeach; ?>
