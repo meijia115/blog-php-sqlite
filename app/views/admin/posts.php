@@ -151,22 +151,22 @@ View::start('after'); ?>
       </div>
     </div>
 
-    <div class="overflow-x-auto"><table class="admin-table">
+    <div class="overflow-x-auto"><table class="admin-table admin-mobile-cards">
       <thead><tr><th class="w-8"></th><th class="admin-col-pin">置顶</th><th class="admin-col-main">标题</th><th>分类</th><th>日期</th><th>权限</th><th>状态</th><th>操作</th></tr></thead>
       <tbody>
       <?php if (!$result['rows']): ?>
-        <tr><td colspan="8" class="text-center font-hand text-[#787268] py-8"><?= $hasFilter ? '没有符合条件的文章。<a href="' . e(url('admin/posts')) . '" class="text-[#8b3a3a] underline ml-1">重置筛选</a>' : '还没有文章，<a class="text-[#8b3a3a] underline" href="' . e(url('admin/post-edit')) . '">写第一篇</a>。' ?></td></tr>
+        <tr class="empty-row"><td colspan="8" class="text-center font-hand text-[#787268] py-8"><?= $hasFilter ? '没有符合条件的文章。<a href="' . e(url('admin/posts')) . '" class="text-[#8b3a3a] underline ml-1">重置筛选</a>' : '还没有文章，<a class="text-[#8b3a3a] underline" href="' . e(url('admin/post-edit')) . '">写第一篇</a>。' ?></td></tr>
       <?php endif; ?>
       <?php foreach ($result['rows'] as $p): ?>
         <?php $v = $visLabel[$p['visibility']] ?? $visLabel['public']; $future = $p['status'] === 'publish' && (string) $p['published_at'] > now(); ?>
         <tr>
-          <td><input type="checkbox" value="<?= (int) $p['id'] ?>"></td>
-          <td class="text-center"><button type="button" class="pin-btn<?= $p['is_pinned'] ? ' active' : '' ?>" title="<?= $p['is_pinned'] ? '已置顶（点击取消）' : '点击置顶' ?>" onclick="togglePin(this, <?= (int) $p['id'] ?>)"><i class="<?= $p['is_pinned'] ? 'ph-fill' : 'ph' ?> ph-push-pin"></i></button></td>
-          <td><a class="admin-title-link" href="<?= url('post', ['id' => $p['id']]) ?>" target="_blank"><?= e($p['title']) ?></a></td>
-          <td><span class="tag tag-red"><?= e($p['category_name'] ?: '未分类') ?></span></td>
-          <td class="whitespace-nowrap"><?= e(Time::date($p['published_at'])) ?></td>
-          <td class="whitespace-nowrap"><span class="perm-badge <?= $v[0] ?>"><i class="ph <?= $v[1] ?>"></i> <?= $v[2] ?></span></td>
-          <td class="whitespace-nowrap"><?php if ($p['status'] === 'draft'): ?><span class="tag tag-gray">草稿</span><?php elseif ($future): ?><span class="tag tag-yellow">定时</span><?php else: ?><span class="tag tag-green">已发布</span><?php endif; ?></td>
+          <td class="col-chk"><input type="checkbox" value="<?= (int) $p['id'] ?>"></td>
+          <td class="text-center col-pin"><button type="button" class="pin-btn<?= $p['is_pinned'] ? ' active' : '' ?>" title="<?= $p['is_pinned'] ? '已置顶（点击取消）' : '点击置顶' ?>" onclick="togglePin(this, <?= (int) $p['id'] ?>)"><i class="<?= $p['is_pinned'] ? 'ph-fill' : 'ph' ?> ph-push-pin"></i></button></td>
+          <td class="col-title"><a class="admin-title-link" href="<?= url('post', ['id' => $p['id']]) ?>" target="_blank"><?= e($p['title']) ?></a></td>
+          <td class="col-cat"><span class="tag tag-red"><?= e($p['category_name'] ?: '未分类') ?></span></td>
+          <td class="whitespace-nowrap col-date"><?= e(Time::date($p['published_at'])) ?></td>
+          <td class="whitespace-nowrap col-perm"><span class="perm-badge <?= $v[0] ?>"><i class="ph <?= $v[1] ?>"></i> <?= $v[2] ?></span></td>
+          <td class="whitespace-nowrap col-status"><?php if ($p['status'] === 'draft'): ?><span class="tag tag-gray">草稿</span><?php elseif ($future): ?><span class="tag tag-yellow">定时</span><?php else: ?><span class="tag tag-green">已发布</span><?php endif; ?></td>
           <td class="admin-actions-cell">
             <a href="<?= url('admin/post-edit', [], 'id=' . (int) $p['id']) ?>" class="btn btn-outline btn-sm"><i class="ph ph-pencil"></i> 编辑</a>
             <button type="button" class="btn btn-outline btn-sm" onclick="viewArticleFiles(<?= (int) $p['id'] ?>, this)" data-title="<?= e($p['title']) ?>" data-edit="<?= e(url('admin/post-edit', [], 'id=' . (int) $p['id'])) ?>"><i class="ph ph-files"></i> 附件</button>

@@ -221,13 +221,13 @@ View::start('after'); ?>
           <?php foreach ($c['replies'] as $r): ?>
             <div class="card-comment mb-2"><span class="text-xs text-[#8b3a3a] font-calli">我的回复 · <?= e(Time::ago($r['created_at'])) ?></span><p class="text-sm font-hand text-[#5d5d5d] mt-1 mb-0"><?= nl2br(e($r['content'])) ?></p></div>
           <?php endforeach; ?>
-          <div class="flex justify-between items-center gap-2 flex-wrap">
-            <div class="flex gap-2 flex-wrap">
+          <div class="flex justify-between items-center gap-2 flex-wrap cmt-card-actions">
+            <div class="flex gap-2 flex-wrap cmt-card-actions-main">
               <button type="button" class="btn btn-primary btn-sm" onclick="toggleReplyArea(this)"><i class="ph ph-arrow-bend-up-left"></i> <?= $hasReply ? '再回复' : '回复' ?></button>
               <?php if ($c['status'] !== 'approved'): ?><button type="button" class="btn btn-outline btn-sm" onclick="oneOp(this,'approve')"><i class="ph ph-seal-check"></i> 通过</button><?php endif; ?>
               <?php if (!$c['is_read']): ?><button type="button" class="btn btn-outline btn-sm" onclick="oneOp(this,'read')"><i class="ph ph-check"></i> 已读</button><?php endif; ?>
             </div>
-            <div class="flex gap-2 flex-wrap">
+            <div class="flex gap-2 flex-wrap cmt-card-actions-sub">
               <?php if (!$isSelf && $c['status'] !== 'spam'): ?><button type="button" class="btn btn-outline btn-sm" onclick="oneOp(this,'spam')"><i class="ph ph-prohibit"></i> 垃圾</button><?php endif; ?>
               <?php if (!$isSelf): ?><button type="button" class="btn btn-outline btn-sm" onclick="blockOne(this,'ip')" title="以后这个 IP 的留言直接拦截"><i class="ph ph-hand-palm"></i> 拉黑 IP</button><?php endif; ?>
               <button type="button" class="btn btn-danger btn-sm" onclick="oneOp(this,'delete')"><i class="ph ph-trash"></i> 删除</button>

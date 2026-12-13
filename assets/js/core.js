@@ -206,10 +206,36 @@
     }
 
     function desiredTsSize() {
-      if (!tsBox) return 'flexible';
+      return 'flexible';
+    }
+
+    function fitTurnstileScale() {
+      if (!tsBox) return;
       var wrap = tsBox.parentElement || tsBox;
       var w = wrap.getBoundingClientRect ? wrap.getBoundingClientRect().width : 0;
-      return (w > 0 && w < 300) ? 'compact' : 'flexible';
+      var child = tsBox.firstElementChild;
+      if (w > 0 && w < 300) {
+        var scale = w / 300;
+        tsBox.style.minHeight = '0';
+        tsBox.style.height = Math.ceil(65 * scale) + 'px';
+        if (child) {
+          child.style.width = '300px';
+          child.style.maxWidth = 'none';
+          child.style.flexShrink = '0';
+          child.style.transformOrigin = 'center center';
+          child.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        }
+      } else {
+        tsBox.style.minHeight = '';
+        tsBox.style.height = '';
+        if (child) {
+          child.style.width = '';
+          child.style.maxWidth = '';
+          child.style.flexShrink = '';
+          child.style.transformOrigin = '';
+          child.style.transform = '';
+        }
+      }
     }
 
     function resetTurnstile() {
@@ -224,16 +250,12 @@
       if (!cfg) return;
       setTsHint('');
       var nextMode = desiredTsSize();
-      tsBox.classList.toggle('is-compact', nextMode === 'compact');
       if (global.turnstile && typeof global.turnstile.render === 'function') {
         tsBox.classList.remove('is-loading');
         if (tsWidgetId !== null) {
-          if (tsSizeMode === nextMode) {
-            resetTurnstile();
-            return;
-          }
-          try { global.turnstile.remove(tsWidgetId); } catch (_) {}
-          tsWidgetId = null;
+          fitTurnstileScale();
+          resetTurnstile();
+          return;
         }
         tsSizeMode = nextMode;
         tsWidgetId = global.turnstile.render('#login-turnstile-widget', {
@@ -244,6 +266,7 @@
             tsToken = t || '';
             tsBox.classList.remove('is-loading');
             setTsHint('');
+            fitTurnstileScale();
           },
           'expired-callback': function () {
             tsToken = '';
@@ -255,6 +278,7 @@
             setTsHint('人机验证异常，请点击或刷新重试');
           }
         });
+        fitTurnstileScale();
         return;
       }
       tsBox.classList.add('is-loading');
@@ -332,8 +356,8 @@
     if (input) input.addEventListener('keydown', function(e) { if (e.key === 'Enter') submit(); });
     if (userInput) userInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); input.focus(); } });
     global.addEventListener('resize', function () {
-      if (!modal.classList.contains('hidden') && tsCfg() && tsWidgetId !== null && desiredTsSize() !== tsSizeMode) {
-        renderTurnstile();
+      if (!modal.classList.contains('hidden') && tsCfg()) {
+        fitTurnstileScale();
       }
     });
 

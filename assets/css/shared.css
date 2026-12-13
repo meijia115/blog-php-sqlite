@@ -790,16 +790,25 @@ select.form-input {
 .login-turnstile-box {
   position: relative;
   width: 100%;
-  height: 65px;
+  min-height: 65px;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);
-  background: rgba(247, 241, 227, 0.55);
-  overflow: hidden;
+  background: transparent;
+  line-height: 0;
+  font-size: 0;
+  overflow: visible;
   transition: box-shadow var(--transition-base);
+}
+
+.login-turnstile-box.is-loading {
+  height: 65px;
+  background: rgba(247, 241, 227, 0.55);
+  border: 1px dashed var(--line-color);
 }
 
 .login-turnstile-box::before {
@@ -811,6 +820,7 @@ select.form-input {
   justify-content: center;
   font-family: var(--font-hand);
   font-size: 0.82rem;
+  line-height: 1.4;
   color: var(--text-hint);
   pointer-events: none;
   z-index: 0;
@@ -822,25 +832,8 @@ select.form-input {
   opacity: 1;
 }
 
-.login-turnstile-box::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--line-color);
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 2;
-  transition: border-color var(--transition-base);
-}
-
-.login-turnstile-box.is-error::after {
-  border-color: var(--accent-warning);
-}
-
-.login-turnstile-box.is-compact {
-  width: 150px;
-  height: 140px;
-  margin: 0 auto;
+.login-turnstile-box.is-error {
+  box-shadow: 0 0 0 1px var(--accent-warning);
 }
 
 .login-turnstile-box > div,
@@ -848,7 +841,7 @@ select.form-input {
   position: relative;
   z-index: 1;
   display: block;
-  width: 100% !important;
+  width: 100%;
   max-width: 100%;
   margin: 0 !important;
   border: 0 !important;
@@ -2719,6 +2712,14 @@ details > summary::-webkit-details-marker { display: none; }
   }
 }
 
+@media (max-width: 640px) {
+  #password-modal .modal-content {
+    width: min(94vw, 380px);
+    max-width: 94vw;
+    padding: 1.75rem 1.125rem 1.5rem;
+  }
+}
+
 @media (max-height: 540px) {
   #password-modal .modal-content,
   #encrypt-password-modal .modal-content,
@@ -2738,6 +2739,25 @@ details > summary::-webkit-details-marker { display: none; }
   #encrypt-password-modal .unlock-btn {
     min-height: 38px;
     margin-top: 0.5rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn.btn-sm {
+    min-height: 36px;
+    padding-inline: 12px;
+  }
+  .cmt-reply-btn {
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mobile-menu-btn,
+  button.spine-close-btn {
+    min-width: 40px;
+    min-height: 40px;
   }
 }
 

@@ -12,10 +12,6 @@
 .check-inline { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
 .check-inline input { accent-color: var(--accent-color); }
 .danger-zone { border-color: rgba(139,58,58,0.35); border-left: 3px solid var(--accent-color); }
-.settings-advanced { background: rgba(255,255,255,0.45); border: 1px dashed var(--line-color); border-radius: var(--radius-md); padding: 0.9rem 1.15rem; }
-.settings-advanced > summary { cursor: pointer; font-family: var(--font-serif); font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 6px; user-select: none; list-style: none; }
-.settings-advanced > summary::-webkit-details-marker { display: none; }
-.settings-advanced[open] > summary { color: var(--accent-color); margin-bottom: 1rem; padding-bottom: 0.65rem; border-bottom: 1px dashed var(--line-color); }
 .settings-save-bar { position: sticky; bottom: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; padding: 0.85rem 1.15rem; background: rgba(247,241,227,0.96); backdrop-filter: blur(4px); border: 1px solid var(--line-color); border-radius: var(--radius-md); box-shadow: 0 -2px 12px rgba(0,0,0,0.06); }
 .settings-dirty-badge { font-family: var(--font-hand); font-size: 0.84rem; color: var(--state-warn-text); display: inline-flex; align-items: center; gap: 5px; }
 .settings-dirty-badge.hidden { display: none; }

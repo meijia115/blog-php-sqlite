@@ -1014,18 +1014,167 @@ body.is-admin .modal-content.modal-upload { max-width: 780px; width: 94vw; }
 .modal-foot { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.25rem; padding-top: 0.95rem; border-top: 1px dashed var(--line-color); }
 .modal-foot-left { margin-right: auto; display: flex; align-items: center; gap: 0.55rem; }
 @media (max-width: 640px) {
+  .admin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+  .admin-toolbar-filters {
+    width: 100%;
+    gap: 0.5rem;
+  }
+  .admin-toolbar .sy-select {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 0;
+  }
+  .admin-toolbar .sy-select-trigger,
+  .admin-toolbar .sy-select-sm .sy-select-trigger,
+  .admin-toolbar .sy-select-md .sy-select-trigger,
+  .admin-toolbar .sy-select-lg .sy-select-trigger {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .admin-toolbar .sy-select-menu {
+    max-width: min(280px, 86vw);
+  }
+  .admin-toolbar-actions {
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+  .admin-search-box {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .admin-search-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .overflow-x-auto > .admin-table.admin-mobile-cards,
+  .admin-table.admin-mobile-cards {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+  }
+  .admin-table.admin-mobile-cards thead {
+    display: none;
+  }
+  .admin-table.admin-mobile-cards tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .admin-table.admin-mobile-cards tbody tr:not(.empty-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.6rem;
+    padding: 0.85rem 0.95rem;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(220, 211, 178, 0.8);
+    border-radius: var(--radius-md);
+  }
+  .admin-table.admin-mobile-cards tbody tr:not(.empty-row):hover td {
+    background: transparent;
+  }
+  .admin-table.admin-mobile-cards tbody td {
+    padding: 0;
+    border: none;
+  }
+  .admin-table.admin-mobile-cards tbody td.col-chk,
+  .admin-table.admin-mobile-cards tbody td.col-pin {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+  .admin-table.admin-mobile-cards tbody td.col-title {
+    flex: 1 1 calc(100% - 84px);
+    min-width: 0;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .admin-table.admin-mobile-cards tbody td.col-title .admin-title-link {
+    display: inline;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .admin-table.admin-mobile-cards tbody td.col-cat,
+  .admin-table.admin-mobile-cards tbody td.col-date,
+  .admin-table.admin-mobile-cards tbody td.col-perm,
+  .admin-table.admin-mobile-cards tbody td.col-status {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+  }
+  .admin-table.admin-mobile-cards tbody td.admin-actions-cell {
+    flex: 0 0 100%;
+    margin-top: 0.25rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed rgba(220, 211, 178, 0.85);
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .admin-table.admin-mobile-cards tbody tr.empty-row {
+    display: block;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(220, 211, 178, 0.8);
+    border-radius: var(--radius-md);
+    padding: 1.5rem 1rem;
+  }
+  .admin-table.admin-mobile-cards tbody tr.empty-row td {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    text-align: center;
+  }
+
+  .cmt-card-actions {
+    border-top: 1px dashed rgba(220, 211, 178, 0.8);
+    padding-top: 0.65rem;
+    margin-top: 0.25rem;
+    gap: 0.55rem 0.5rem;
+  }
+  .cmt-card-actions .cmt-card-actions-main,
+  .cmt-card-actions .cmt-card-actions-sub {
+    gap: 0.45rem;
+  }
+
   body.is-admin .modal-content,
   body.is-admin .modal-content.modal-wide,
   body.is-admin .modal-content.modal-upload {
-    width: calc(100vw - 20px);
-    max-width: calc(100vw - 20px);
+    width: 94vw;
+    max-width: 94vw;
     max-height: calc(100dvh - 24px);
-    padding: 16px 14px;
+    padding: 1.25rem 1rem;
   }
   body.is-admin .modal-head { padding-bottom: 0.65rem; margin-bottom: 0.85rem; }
   body.is-admin .modal-head h3 { font-size: 1.05rem; }
   body.is-admin .modal-head .btn-sm { min-width: 40px; min-height: 40px; }
   body.is-admin .modal-foot { gap: 0.45rem; padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+@media (pointer: coarse) {
+  body.is-admin .btn.btn-sm {
+    min-height: 36px;
+    height: auto;
+    padding-inline: 12px;
+  }
+  .pin-btn,
+  button.secret-eye-btn {
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 /* 留言管理：双行卡片头 */
