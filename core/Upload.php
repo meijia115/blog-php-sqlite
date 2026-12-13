@@ -37,6 +37,33 @@ final class Upload
         return $out;
     }
 
+    /** 标准化文件名：提取基名、过滤控制字符与首尾空白/点号 */
+    public static function normalizedName(string $name): string
+    {
+        $base = basename(str_replace('\\', '/', $name));
+        $base = (string) preg_replace('/[\x00-\x1f\x7f]+/', '', $base);
+        return strtolower(trim($base, " \t\n\r\0\x0B."));
+    }
+
+    /** 拆出文件名中所有点分扩展名段（含每段去空白/点） */
+    public static function allExtensions(string $name): array
+    {
+        $norm = self::normalizedName($name);
+        if ($norm === '' || strpos($norm, '.') === false) {
+            return [];
+        }
+        $parts = explode('.', $norm);
+        array_shift($parts);
+        $exts = [];
+        foreach ($parts as $seg) {
+            $seg = trim($seg, " \t.");
+            if ($seg !== '') {
+                $exts[] = $seg;
+            }
+        }
+        return $exts;
+    }
+
     /** 校验单个文件，返回 [ext, mime]；失败抛异常 */
     public static function check(array $file, bool $imageOnly = false): array
     {
@@ -46,16 +73,21 @@ final class Upload
         if (!is_uploaded_file($file['tmp'])) {
             throw new RuntimeException('非法上传');
         }
-        $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
-        $name = strtolower((string) $file['name']);
-        foreach (self::DENY_EXT as $d) {
-            if ($ext === $d || strpos($name, '.' . $d . '.') !== false) {
-                throw new RuntimeException('出于安全考虑，不允许上传 .' . $d . ' 文件');
+        $rawName = (string) $file['name'];
+        $norm = self::normalizedName($rawName);
+        $exts = self::allExtensions($rawName);
+        $ext = $exts ? end($exts) : '';
+        if (substr($norm, -9) === '.htaccess' || $norm === 'htaccess') {
+            throw new RuntimeException('出于安全考虑，不允许上传 .htaccess 文件');
+        }
+        foreach ($exts as $seg) {
+            if (in_array($seg, self::DENY_EXT, true)) {
+                throw new RuntimeException('出于安全考虑，不允许上传 .' . $seg . ' 文件');
             }
         }
         $mime = self::mime($file['tmp']);
         if ($imageOnly) {
-            if (!in_array($ext, self::IMAGE_EXT, true) || strpos($mime, 'image/') !== 0) {
+            if ($ext === '' || !in_array($ext, self::IMAGE_EXT, true) || strpos($mime, 'image/') !== 0) {
                 throw new RuntimeException('「' . $file['name'] . '」不是图片');
             }
             if ($mime === 'image/svg+xml') {
@@ -68,11 +100,10 @@ final class Upload
     /** 校验文件名（含双扩展名）与 MIME 是否包含 HTML/SVG/Flash 等高危网页可执行内容 */
     public static function checkWebSafe(string $name, string $mime = ''): void
     {
-        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-        $low = strtolower($name);
-        foreach (array_merge(self::DENY_EXT, self::HIGH_RISK_EXT) as $d) {
-            if ($ext === $d || strpos($low, '.' . $d . '.') !== false) {
-                throw new RuntimeException('出于安全考虑，不允许上传 .' . $d . ' 文件');
+        $blocked = array_merge(self::DENY_EXT, self::HIGH_RISK_EXT);
+        foreach (self::allExtensions($name) as $seg) {
+            if (in_array($seg, $blocked, true)) {
+                throw new RuntimeException('出于安全考虑，不允许上传 .' . $seg . ' 文件');
             }
         }
         $m = strtolower(trim(explode(';', $mime, 2)[0]));
@@ -83,9 +114,11 @@ final class Upload
 
     public static function isHighRisk(string $name, string $mime = ''): bool
     {
-        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-        if (in_array($ext, array_merge(self::DENY_EXT, self::HIGH_RISK_EXT), true)) {
-            return true;
+        $blocked = array_merge(self::DENY_EXT, self::HIGH_RISK_EXT);
+        foreach (self::allExtensions($name) as $seg) {
+            if (in_array($seg, $blocked, true)) {
+                return true;
+            }
         }
         $m = strtolower(trim(explode(';', $mime, 2)[0]));
         return $m !== '' && in_array($m, self::HIGH_RISK_MIME, true);

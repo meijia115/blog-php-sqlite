@@ -1019,6 +1019,8 @@ select.form-input {
   bottom: 28px;
   left: 50%;
   transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  text-align: center;
   background: var(--spine-color);
   color: #e0d8c8;
   padding: 10px 22px;
@@ -1029,6 +1031,11 @@ select.form-input {
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--transition-slow);
+}
+.toast.toast-err {
+  background: #7f2622;
+  color: #fff7ee;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 .toast.show { opacity: 1; }
 
@@ -2079,6 +2086,10 @@ body:not(.is-admin) .section-private { display: none !important; }
     display: block;
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .hint-mobile { display: none; }
+  }
+
   .lightbox-info {
     width: 100%;
     max-height: 36vh;
@@ -2647,8 +2658,8 @@ details > summary::-webkit-details-marker { display: none; }
   .back-to-top {
     bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     right: 14px;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     font-size: 1rem;
   }
 
@@ -2687,7 +2698,8 @@ details > summary::-webkit-details-marker { display: none; }
   .section-header { gap: 0.35rem; font-size: 1.02rem; }
   .section-header .section-count { font-size: 0.78rem; }
   .tab-btn { padding: 8px 11px; font-size: 0.82rem; }
-  .pagination { padding: 0.85rem 0.75rem 2rem; gap: 0.35rem 0.45rem; }
+  .pagination { padding: 0.85rem 0.75rem calc(2rem + env(safe-area-inset-bottom, 0px)); gap: 0.35rem 0.45rem; }
+  .pagination-link { min-width: 38px; min-height: 38px; }
   .article-body { font-size: 1rem; line-height: 1.85; letter-spacing: 0.02em; text-align: left; }
   .article-body blockquote { padding: 0.85rem 1rem; margin: 1.35rem 0; }
   .article-body img, .sy-article-img-wrap { max-width: 100%; padding: 5px; }
@@ -2696,7 +2708,8 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* 登录 / 解锁弹窗：手机与平板端自适应与防裁切 */
 #password-modal .modal-content,
-#encrypt-password-modal .modal-content {
+#encrypt-password-modal .modal-content,
+#encrypt-password-modal .album-unlock-modal {
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -2704,23 +2717,26 @@ details > summary::-webkit-details-marker { display: none; }
 
 @media (max-width: 900px) and (min-width: 481px) {
   #password-modal .modal-content,
-  #encrypt-password-modal .modal-content {
+  #encrypt-password-modal .modal-content,
+  #encrypt-password-modal .album-unlock-modal {
     width: 420px;
     max-width: 90vw;
     padding: 2rem 1.75rem 1.75rem;
   }
   #password-modal .modal-actions .btn,
-  #encrypt-password-modal .modal-actions .btn {
+  #encrypt-password-modal .modal-actions .btn,
+  #encrypt-password-modal .unlock-btn {
     min-height: 42px;
   }
 }
 
 @media (max-width: 480px) {
   #password-modal .modal-content,
-  #encrypt-password-modal .modal-content {
+  #encrypt-password-modal .modal-content,
+  #encrypt-password-modal .album-unlock-modal {
     width: calc(100vw - 24px);
     max-width: 400px;
-    padding: 1.6rem 1.125rem 1.35rem;
+    padding: 1.75rem 1.25rem 1.35rem;
   }
   #password-modal .modal-content::before,
   #encrypt-password-modal .modal-content::before {
@@ -2728,11 +2744,13 @@ details > summary::-webkit-details-marker { display: none; }
     right: 1.125rem;
   }
   #password-modal .modal-title,
-  #encrypt-password-modal .modal-title {
+  #encrypt-password-modal .modal-title,
+  #encrypt-password-modal .album-unlock-modal .modal-title {
     font-size: 1.45rem;
   }
   #password-modal .modal-subtitle,
-  #encrypt-password-modal .modal-subtitle {
+  #encrypt-password-modal .modal-subtitle,
+  #encrypt-password-modal .album-unlock-modal .modal-subtitle {
     margin-bottom: 1rem;
   }
   #password-modal .modal-subtitle::after,
@@ -2740,7 +2758,8 @@ details > summary::-webkit-details-marker { display: none; }
     margin-top: 0.6rem;
   }
   #password-modal .modal-password-input,
-  #encrypt-password-modal .modal-password-input {
+  #encrypt-password-modal .modal-password-input,
+  #encrypt-password-modal .underline-input {
     padding: 0.65rem 0.85rem;
     font-size: 1rem;
   }
@@ -2749,8 +2768,13 @@ details > summary::-webkit-details-marker { display: none; }
     margin-top: 1.25rem;
   }
   #password-modal .modal-actions .btn,
-  #encrypt-password-modal .modal-actions .btn {
+  #encrypt-password-modal .modal-actions .btn,
+  #encrypt-password-modal .unlock-btn {
     min-height: 40px;
+  }
+  #encrypt-password-modal .close-btn {
+    width: 40px;
+    height: 40px;
   }
   #password-modal .modal-hint,
   #encrypt-password-modal .modal-hint {
@@ -2760,17 +2784,23 @@ details > summary::-webkit-details-marker { display: none; }
 
 @media (max-height: 540px) {
   #password-modal .modal-content,
-  #encrypt-password-modal .modal-content {
+  #encrypt-password-modal .modal-content,
+  #encrypt-password-modal .album-unlock-modal {
     padding-top: 1.25rem;
     padding-bottom: 1rem;
   }
   #password-modal .modal-subtitle,
-  #encrypt-password-modal .modal-subtitle {
+  #encrypt-password-modal .modal-subtitle,
+  #encrypt-password-modal .album-unlock-modal .modal-subtitle {
     margin-bottom: 0.75rem;
   }
   #password-modal .modal-actions,
   #encrypt-password-modal .modal-actions {
     margin-top: 1rem;
+  }
+  #encrypt-password-modal .unlock-btn {
+    min-height: 38px;
+    margin-top: 0.5rem;
   }
 }
 

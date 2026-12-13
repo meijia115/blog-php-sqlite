@@ -103,7 +103,9 @@ lg:grid-cols-2
 lg:grid-cols-7
 max-w-[1200px]
 max-w-[150px]
+max-w-[260px]
 max-w-[320px]
+max-w-[460px]
 max-w-[520px]
 max-w-[560px]
 max-w-[600px]
@@ -182,6 +184,7 @@ pb-2
 pb-3
 pb-4
 pb-6
+pl-2
 pl-3
 pl-4
 pl-6
@@ -264,6 +267,7 @@ transition-all
 transition-colors
 transition-opacity
 transition-transform
+underline
 uppercase
 w-10
 w-16

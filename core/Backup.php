@@ -416,17 +416,16 @@ final class Backup
             }
         }
         $fname = $segs[count($segs) - 1];
-        $fnameLower = strtolower($fname);
-        if ($fnameLower === '.htaccess' || $fnameLower === 'index.html' || $fnameLower === '.ds_store' || $fnameLower === 'thumbs.db') {
-            return ['skip' => true, 'security' => false];
+        $fnameNorm = Upload::normalizedName($fname);
+        if (in_array($fnameNorm, ['.htaccess', '.htpasswd', '.user.ini', 'web.config', 'index.html', '.ds_store', 'thumbs.db'], true)) {
+            return ['skip' => true, 'security' => in_array($fnameNorm, ['.htaccess', '.htpasswd', '.user.ini', 'web.config'], true)];
         }
         $topLower = strtolower($segs[0]);
         if ($topLower === 'backup' || $topLower === '_private') {
             return ['skip' => true, 'security' => false];
         }
-        $ext = strtolower(pathinfo($fname, PATHINFO_EXTENSION));
-        foreach (Upload::DENY_EXT as $denyExt) {
-            if ($ext === $denyExt || strpos($fnameLower, '.' . $denyExt . '.') !== false) {
+        foreach (Upload::allExtensions($fname) as $seg) {
+            if (in_array($seg, Upload::DENY_EXT, true)) {
                 return ['skip' => true, 'security' => true];
             }
         }

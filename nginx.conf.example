@@ -26,6 +26,15 @@ server {
         include fastcgi.conf;
     }
 
+    # 如果前方接入了 Cloudflare CDN，建议在 http/server 块还原真实访客 IP（配合后台「直连模式」防伪造请求头）：
+    # set_real_ip_from 173.245.48.0/20;
+    # set_real_ip_from 103.21.244.0/22;
+    # ...（其余网段见 https://www.cloudflare.com/ips-v4 及 ips-v6）
+    # real_ip_header CF-Connecting-IP;
+    # 若用 Nginx 反代转发给后端，建议剥离外部伪造头：
+    # proxy_set_header CF-Connecting-IP "";
+    # proxy_set_header X-Real-IP $remote_addr;
+
     location ~* \.(woff2|woff|css|js|svg|png|jpg|jpeg|webp|gif)$ {
         expires 30d;
         access_log off;

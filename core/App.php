@@ -38,13 +38,14 @@ final class App
         $isProbeOrSeo = $isIndexEntry && in_array($path, ['/favicon.svg', '/robots.txt', '/sitemap.xml', '/sy-rewrite-test'], true);
         $isCron = $isIndexEntry && $path === '/cron/backup';
         $hasSessCookie = !empty($_COOKIE['SYSESS']) || !empty($_COOKIE[Auth::REMEMBER_COOKIE]);
-        $isAnonMedia = $isIndexEntry && !$hasSessCookie && (bool) preg_match('#^/media/(photo|attachment)/\d+$#', $path);
+        $isMediaRoute = $isIndexEntry && (bool) preg_match('#^/media/(photo|attachment)/\d+$#', $path);
+        $isAnonMedia = !$hasSessCookie && $isMediaRoute;
 
         if (!$isProbeOrSeo && !$isCron && !$isAnonMedia) {
             Session::start();
             Auth::boot();
         }
-        if (!$isProbeOrSeo) {
+        if (!$isProbeOrSeo && !$isMediaRoute) {
             self::selfHeal();
         }
         // 后台页面和后台接口只能从 admin.php 进入；前台入口访问后台网址时跳转过去（旧书签也能用）

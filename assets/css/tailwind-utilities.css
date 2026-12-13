@@ -85,7 +85,9 @@
 .w-full{width:100%}
 .max-w-\[1200px\]{max-width:1200px}
 .max-w-\[150px\]{max-width:150px}
+.max-w-\[260px\]{max-width:260px}
 .max-w-\[320px\]{max-width:320px}
+.max-w-\[460px\]{max-width:460px}
 .max-w-\[520px\]{max-width:520px}
 .max-w-\[560px\]{max-width:560px}
 .max-w-\[600px\]{max-width:600px}
@@ -176,6 +178,7 @@
 .pb-3{padding-bottom:0.75rem}
 .pb-4{padding-bottom:1rem}
 .pb-6{padding-bottom:1.5rem}
+.pl-2{padding-left:0.5rem}
 .pl-3{padding-left:0.75rem}
 .pl-4{padding-left:1rem}
 .pl-6{padding-left:1.5rem}
@@ -235,6 +238,7 @@
 .hover\:text-theme-red:hover{color:#8b3a3a}
 .hover\:text-white:hover{color:#ffffff}
 .no-underline{text-decoration-line:none}
+.underline{text-decoration-line:underline}
 .hover\:underline:hover{text-decoration-line:underline}
 .opacity-0{opacity:0}
 .opacity-50{opacity:0.5}

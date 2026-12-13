@@ -21,4 +21,6 @@ return [
     'app_key'  => '',
     // 开启后页面会显示详细错误，仅调试时使用
     'debug'    => false,
+    // 默认禁止服务端远程请求访问内网/回环/云元数据（防 SSRF）；仅当自建 VPS 同机部署内网 OpenList/MinIO 时可改为 true
+    'allow_private_outbound' => false,
 ];

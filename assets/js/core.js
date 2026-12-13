@@ -23,13 +23,21 @@
     return el;
   }
 
-  function showToast(msg, duration) {
-    duration = duration || 2000;
+  function showToast(msg, duration, type) {
+    var kind = type || '';
+    var ms = 2200;
+    if (typeof duration === 'string') {
+      kind = duration;
+      ms = (kind === 'err' || kind === 'error') ? 3500 : 2200;
+    } else if (typeof duration === 'number' && !isNaN(duration) && duration > 0) {
+      ms = duration;
+    }
     var el = createToastContainer();
     el.textContent = msg;
+    el.classList.toggle('toast-err', kind === 'err' || kind === 'error');
     el.classList.add('show');
     clearTimeout(el._timeout);
-    el._timeout = setTimeout(function() { el.classList.remove('show'); }, duration);
+    el._timeout = setTimeout(function() { el.classList.remove('show'); }, ms);
   }
 
   /* -------------------------------------------------------------------

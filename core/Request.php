@@ -22,22 +22,21 @@ final class Request
         if ($remote === '') {
             $remote = '0.0.0.0';
         }
-        if (!self::isTrustedProxy($remote)) {
+        $mode = self::ipHeaderMode();
+        if ($mode === 'direct' || !self::isTrustedProxy($remote)) {
             return $remote;
         }
-        $fallback = '';
-        foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_TRUE_CLIENT_IP', 'HTTP_EO_CONNECTING_IP', 'HTTP_ALI_CDN_REAL_IP', 'HTTP_X_REAL_IP'] as $h) {
-            $cand = self::normalizeIpCandidate((string) ($_SERVER[$h] ?? ''));
-            if ($cand === '') {
-                continue;
-            }
-            if ($fallback === '') {
-                $fallback = $cand;
-            }
-            if (!self::isTrustedProxy($cand)) {
+        if ($mode === 'cloudflare') {
+            $cand = self::normalizeIpCandidate((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
+            return $cand !== '' ? $cand : $remote;
+        }
+        if ($mode === 'nginx') {
+            $cand = self::normalizeIpCandidate((string) ($_SERVER['HTTP_X_REAL_IP'] ?? ''));
+            if ($cand !== '' && !self::isTrustedProxy($cand)) {
                 return $cand;
             }
         }
+        // nginx 兜底或 xff 模式：严格从右向左剔除可信代理
         $xff = (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
         if ($xff !== '') {
             $cands = [];
@@ -52,11 +51,26 @@ final class Request
                     return $cands[$i];
                 }
             }
-            if ($cands) {
-                return $cands[0];
+        }
+        return $remote;
+    }
+
+    private static function ipHeaderMode(): string
+    {
+        $cfg = App::config('ip_header_mode', '');
+        if (is_string($cfg) && in_array($cfg, ['direct', 'cloudflare', 'nginx', 'xff'], true)) {
+            return $cfg;
+        }
+        if (App::installed() && class_exists('Settings', true)) {
+            try {
+                $v = (string) Settings::get('ip_header_mode', 'direct');
+                if (in_array($v, ['direct', 'cloudflare', 'nginx', 'xff'], true)) {
+                    return $v;
+                }
+            } catch (Throwable $e) {
             }
         }
-        return $fallback !== '' ? $fallback : $remote;
+        return 'direct';
     }
 
     /** 清洗代理头里的 IP（去除空白、引号、方括号与端口）并校验合法性 */

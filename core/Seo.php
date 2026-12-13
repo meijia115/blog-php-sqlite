@@ -16,10 +16,47 @@ final class Seo
         return function_exists('mb_substr') ? mb_substr($raw, 0, 1, 'UTF-8') : substr($raw, 0, 1);
     }
 
-    /** 方案 A 朱砂阳文印 SVG（带单字动态版本参数防缓存） */
+    public static function staticFaviconPath(): string
+    {
+        return SY_ROOT . '/assets/static/favicon.svg';
+    }
+
+    /** 将单字朱砂印章 SVG 原子写入静态文件，避免每次请求图标都启动 PHP */
+    public static function syncStaticFavicon(?string $char = null): bool
+    {
+        $path = self::staticFaviconPath();
+        $dir = dirname($path);
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+            return false;
+        }
+        $svg = self::sealSvg($char);
+        if (is_file($path) && @file_get_contents($path) === $svg) {
+            return true;
+        }
+        $tmp = $path . '.tmp.' . bin2hex(random_bytes(4));
+        if (@file_put_contents($tmp, $svg, LOCK_EX) === false) {
+            @unlink($tmp);
+            return false;
+        }
+        if (!@rename($tmp, $path)) {
+            @unlink($tmp);
+            return false;
+        }
+        @chmod($path, 0644);
+        return true;
+    }
+
+    /** 方案 A 朱砂阳文印 SVG（优先输出静态文件，不可写时回退动态路由） */
     public static function faviconUrl(): string
     {
         $ver = substr(md5(SY_VERSION . ':' . self::sealChar()), 0, 8);
+        $static = self::staticFaviconPath();
+        if (!is_file($static)) {
+            self::syncStaticFavicon();
+        }
+        if (is_file($static)) {
+            return App::basePath() . 'assets/static/favicon.svg?v=' . $ver;
+        }
         return url('favicon', [], 'v=' . $ver);
     }
 

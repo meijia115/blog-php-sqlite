@@ -87,7 +87,11 @@ final class PostController
         }
         $cat = $post['category_id'] ? Category::find((int) $post['category_id']) : null;
         list($prev, $next) = Post::neighbors($post);
-        $prepared = $unlocked ? Post::prepareArticle((string) $post['content_html']) : ['html' => '', 'toc' => [], 'words' => 0, 'minutes' => 0, 'dropcap' => true];
+        $isPublicPost = ($post['status'] ?? '') === 'publish'
+            && ($post['visibility'] ?? '') === 'public'
+            && (string) ($post['published_at'] ?? '') <= now()
+            && (!$cat || ($cat['visibility'] ?? 'public') === 'public');
+        $prepared = $unlocked ? Post::prepareArticle((string) $post['content_html'], $isPublicPost) : ['html' => '', 'toc' => [], 'words' => 0, 'minutes' => 0, 'dropcap' => true];
 
         View::render('front/post', [
             'title'    => View::title($post['title']),

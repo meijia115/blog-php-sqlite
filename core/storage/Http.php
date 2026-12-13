@@ -107,14 +107,14 @@ final class Http
     /** 校验外部 URL 必须为合法 HTTP/HTTPS 且全部解析为公网地址 */
     public static function assertPublicUrl(string $url): array
     {
-        if (!preg_match('#^https?://#i', $url) || filter_var($url, FILTER_VALIDATE_URL) === false) {
+        if (!preg_match('#^https?://#i', $url) || strpos($url, '\\') !== false || filter_var($url, FILTER_VALIDATE_URL) === false) {
             throw new RuntimeException('网址格式无效，仅支持 http:// 或 https://');
         }
         $p = parse_url($url);
         $scheme = strtolower((string) ($p['scheme'] ?? ''));
         $host = trim((string) ($p['host'] ?? ''), '[]');
-        if (($scheme !== 'http' && $scheme !== 'https') || $host === '') {
-            throw new RuntimeException('网址缺少有效主机名');
+        if (($scheme !== 'http' && $scheme !== 'https') || $host === '' || isset($p['user']) || isset($p['pass'])) {
+            throw new RuntimeException('网址缺少有效主机名或包含不允许的认证片段');
         }
         $port = isset($p['port']) ? (int) $p['port'] : ($scheme === 'https' ? 443 : 80);
         $ip = self::resolvePublicIp($host);
@@ -141,25 +141,42 @@ final class Http
         return $opts;
     }
 
+    private static function allowPrivateOutbound(): bool
+    {
+        return class_exists('App', false) && (bool) App::config('allow_private_outbound', false);
+    }
+
+    private static function prepareSafeOpts(string $url, array $existingOpts = []): array
+    {
+        if (self::allowPrivateOutbound()) {
+            self::assertHttpUrl($url);
+            return [];
+        }
+        if (defined('CURLOPT_RESOLVE') && !empty($existingOpts[CURLOPT_RESOLVE])) {
+            self::assertHttpUrl($url);
+            return [];
+        }
+        return self::assertPublicUrl($url)['curl_opts'];
+    }
+
     private static function assertHttpUrl(string $url): void
     {
-        if (!preg_match('#^https?://#i', $url)) {
-            throw new RuntimeException('仅支持 HTTP/HTTPS 协议地址');
+        if (!preg_match('#^https?://#i', $url) || strpos($url, '\\') !== false || filter_var($url, FILTER_VALIDATE_URL) === false) {
+            throw new RuntimeException('仅支持合法 HTTP/HTTPS 协议地址');
         }
         $p = parse_url($url);
-        if (empty($p['host'])) {
-            throw new RuntimeException('请求地址缺少有效主机名');
+        if (empty($p['host']) || isset($p['user']) || isset($p['pass'])) {
+            throw new RuntimeException('请求地址格式无效或包含不允许的认证片段');
         }
     }
 
-    /** 解析并校验跳转目标：跨主机跳转必须为公网地址，同主机跳转禁止跨越非常规协议 */
-    private static function resolveRedirectTarget(string $currentUrl, string $location, string $originAuthority): array
+    /** 解析并校验跳转目标：每一跳重定向（含同主机跳转）一律重新校验并锁定解析 IP */
+    private static function resolveRedirectTarget(string $currentUrl, string $location): array
     {
         $location = trim($location);
         $cur = parse_url($currentUrl);
         $curScheme = strtolower((string) ($cur['scheme'] ?? 'https'));
         $curHostRaw = (string) ($cur['host'] ?? '');
-        $curAuthority = strtolower($curHostRaw . (isset($cur['port']) ? ':' . $cur['port'] : ''));
 
         if (strpos($location, '//') === 0) {
             $nextUrl = $curScheme . ':' . $location;
@@ -175,14 +192,7 @@ final class Http
             }
         }
 
-        self::assertHttpUrl($nextUrl);
-        $np = parse_url($nextUrl);
-        $nextAuthority = strtolower((string) ($np['host'] ?? '') . (isset($np['port']) ? ':' . $np['port'] : ''));
-        if ($nextAuthority !== $originAuthority && $nextAuthority !== $curAuthority) {
-            $safe = self::assertPublicUrl($nextUrl);
-            return ['url' => $nextUrl, 'curl_opts' => $safe['curl_opts']];
-        }
-        return ['url' => $nextUrl, 'curl_opts' => []];
+        return ['url' => $nextUrl, 'curl_opts' => self::prepareSafeOpts($nextUrl)];
     }
 
     /**
@@ -193,14 +203,14 @@ final class Http
         if (!function_exists('curl_init')) {
             throw new RuntimeException('当前 PHP 未安装 curl 扩展，无法连接远程服务');
         }
-        self::assertHttpUrl($url);
+        $pinOpts = self::prepareSafeOpts($url, $extraOpts);
         $ch = curl_init($url);
         $respHeaders = [];
         $h = [];
         foreach ($headers as $k => $v) {
             $h[] = $k . ': ' . $v;
         }
-        $opts = self::protoOpts() + [
+        $opts = self::protoOpts() + $pinOpts + [
             CURLOPT_CUSTOMREQUEST  => $method,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPHEADER     => $h,
@@ -253,10 +263,12 @@ final class Http
         if (!function_exists('curl_init') || !preg_match('#^https?://#i', $url)) {
             return null;
         }
-        $p0 = parse_url($url);
-        $originAuthority = strtolower((string) ($p0['host'] ?? '') . (isset($p0['port']) ? ':' . $p0['port'] : ''));
+        try {
+            $pinOpts = self::prepareSafeOpts($url);
+        } catch (Throwable $e) {
+            return null;
+        }
         $curUrl = $url;
-        $pinOpts = [];
         for ($hop = 0; $hop <= 3; $hop++) {
             $buf = '';
             $overflow = false;
@@ -297,7 +309,7 @@ final class Http
             curl_close($ch);
             if ($code >= 300 && $code < 400 && $location !== '' && $hop < 3) {
                 try {
-                    $next = self::resolveRedirectTarget($curUrl, $location, $originAuthority);
+                    $next = self::resolveRedirectTarget($curUrl, $location);
                     $curUrl = $next['url'];
                     $pinOpts = $next['curl_opts'];
                     continue;
@@ -319,10 +331,12 @@ final class Http
         if (!function_exists('curl_init') || !preg_match('#^https?://#i', $url)) {
             return null;
         }
-        $p0 = parse_url($url);
-        $originAuthority = strtolower((string) ($p0['host'] ?? '') . (isset($p0['port']) ? ':' . $p0['port'] : ''));
+        try {
+            $pinOpts = self::prepareSafeOpts($url);
+        } catch (Throwable $e) {
+            return null;
+        }
         $curUrl = $url;
-        $pinOpts = [];
         $limit = max(1024, $bytes);
         $hardCap = $limit * 4;
         for ($hop = 0; $hop <= 3; $hop++) {
@@ -371,7 +385,7 @@ final class Http
             curl_close($ch);
             if ($code >= 300 && $code < 400 && $location !== '' && $hop < 3) {
                 try {
-                    $next = self::resolveRedirectTarget($curUrl, $location, $originAuthority);
+                    $next = self::resolveRedirectTarget($curUrl, $location);
                     $curUrl = $next['url'];
                     $pinOpts = $next['curl_opts'];
                     continue;
@@ -393,11 +407,8 @@ final class Http
         if (!function_exists('curl_init')) {
             throw new RuntimeException('当前 PHP 未安装 curl 扩展，无法下载远程文件');
         }
-        self::assertHttpUrl($url);
-        $p0 = parse_url($url);
-        $originAuthority = strtolower((string) ($p0['host'] ?? '') . (isset($p0['port']) ? ':' . $p0['port'] : ''));
+        $pinOpts = self::prepareSafeOpts($url);
         $curUrl = $url;
-        $pinOpts = [];
         for ($hop = 0; $hop <= 3; $hop++) {
             $fp = @fopen($dest, 'wb');
             if (!$fp) {
@@ -446,7 +457,7 @@ final class Http
 
             if ($code >= 300 && $code < 400 && $location !== '' && $hop < 3) {
                 @unlink($dest);
-                $next = self::resolveRedirectTarget($curUrl, $location, $originAuthority);
+                $next = self::resolveRedirectTarget($curUrl, $location);
                 $curUrl = $next['url'];
                 $pinOpts = $next['curl_opts'];
                 continue;
@@ -471,7 +482,7 @@ final class Http
         if (!function_exists('curl_init')) {
             throw new RuntimeException('当前 PHP 未安装 curl 扩展');
         }
-        self::assertHttpUrl($url);
+        $pinOpts = self::prepareSafeOpts($url);
         while (ob_get_level()) {
             ob_end_clean();
         }
@@ -482,10 +493,7 @@ final class Http
         if (!empty($_SERVER['HTTP_RANGE'])) {
             $baseHeaders[] = 'Range: ' . $_SERVER['HTTP_RANGE'];
         }
-        $p0 = parse_url($url);
-        $originAuthority = strtolower((string) ($p0['host'] ?? '') . (isset($p0['port']) ? ':' . $p0['port'] : ''));
         $curUrl = $url;
-        $pinOpts = [];
         for ($hop = 0; $hop <= 3; $hop++) {
             $sent = false;
             $status = 0;
@@ -563,7 +571,7 @@ final class Http
             curl_close($ch);
             if ($isRedirect && $location !== '') {
                 try {
-                    $next = self::resolveRedirectTarget($curUrl, $location, $originAuthority);
+                    $next = self::resolveRedirectTarget($curUrl, $location);
                     $curUrl = $next['url'];
                     $pinOpts = $next['curl_opts'];
                     continue;

@@ -148,6 +148,9 @@ final class Storage
         $drv = self::driver((int) $row['id']);
         $dir = StoragePath::dir($root . '/' . $subdir);
         $name = StoragePath::filename($name);
+        if (Upload::isHighRisk($name, $mime)) {
+            throw new RuntimeException('出于安全考虑，不允许保存此类型文件');
+        }
         $final = $name;
         $ext = pathinfo($name, PATHINFO_EXTENSION);
         $base = pathinfo($name, PATHINFO_FILENAME);

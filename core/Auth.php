@@ -30,7 +30,9 @@ final class Auth
                 self::logout();
                 return;
             }
-            $_SESSION['last_seen'] = time();
+            if (time() - $last >= 300) {
+                $_SESSION['last_seen'] = time();
+            }
             return;
         }
         $cookie = (string) ($_COOKIE[self::REMEMBER_COOKIE] ?? '');

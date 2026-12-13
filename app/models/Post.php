@@ -296,7 +296,7 @@ final class Post
      * 为正文小标题注入唯一锚点并提取目录、字数与首字下沉判断
      * 兼容历史文章与当前 Markdown 渲染输出
      */
-    public static function prepareArticle(string $html): array
+    public static function prepareArticle(string $html, bool $publicDirect = false): array
     {
         $plain = trim(html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8'));
         $chars = preg_replace('/\s+/u', '', $plain);
@@ -315,6 +315,10 @@ final class Post
         $root = $doc->getElementById('sy-root');
         if (!$root) {
             return $empty;
+        }
+
+        if ($publicDirect) {
+            self::rewritePublicAttachmentImages($doc, $root);
         }
 
         $dropcap = false;
@@ -379,6 +383,56 @@ final class Post
             $out .= $doc->saveHTML($child);
         }
         return ['html' => $out, 'toc' => $toc, 'words' => $words, 'minutes' => $minutes, 'dropcap' => $dropcap];
+    }
+
+    /** 将公开文章正文中的 /media/attachment/{id} 或 ?att={id} 批量改写为静态直链 */
+    private static function rewritePublicAttachmentImages(DOMDocument $doc, DOMElement $root): void
+    {
+        $targets = [];
+        $ids = [];
+        foreach ($root->getElementsByTagName('img') as $img) {
+            $src = trim((string) $img->getAttribute('src'));
+            if ($src === '' || preg_match('#^(?:https?:)?//#i', $src)) {
+                continue;
+            }
+            $attId = 0;
+            if (preg_match('#(?:^|/)(?:index\.php/)?media/attachment/(\d+)(?:[?#]|$)#i', $src, $m)) {
+                $attId = (int) $m[1];
+            } elseif (preg_match('#[?&]att=(\d+)(?:[&#]|$)#i', $src, $m)) {
+                $attId = (int) $m[1];
+            }
+            if ($attId > 0) {
+                $targets[] = [$img, $attId];
+                $ids[$attId] = $attId;
+            }
+        }
+        if (!$ids) {
+            return;
+        }
+        $ph = implode(',', array_fill(0, count($ids), '?'));
+        $rows = DB::all(
+            'SELECT id, storage_id, path, name, mime FROM ' . DB::t('attachments')
+            . " WHERE owner_type = 'post' AND id IN ({$ph})",
+            array_values($ids)
+        );
+        $urlMap = [];
+        foreach ($rows as $r) {
+            $mime = (string) ($r['mime'] ?? '');
+            $name = (string) ($r['name'] ?? '');
+            if (strpos($mime, 'image/') !== 0 || Upload::isHighRisk($name, $mime)) {
+                continue;
+            }
+            $direct = Storage::publicDirectUrl((int) $r['storage_id'], (string) $r['path']);
+            if ($direct !== null) {
+                $urlMap[(int) $r['id']] = $direct;
+            }
+        }
+        foreach ($targets as $pair) {
+            list($img, $attId) = $pair;
+            if (isset($urlMap[$attId])) {
+                $img->setAttribute('src', $urlMap[$attId]);
+            }
+        }
     }
 
     public static function pinnedCount(int $exceptId = 0): int

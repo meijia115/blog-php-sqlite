@@ -52,6 +52,7 @@ final class SettingsController
                 'remember_login'  => ['enum', ['0', '1']],
                 'session_days'    => ['enum', ['3', '7', '30', '0']],
                 'todo_public'     => ['enum', ['0', '1']],
+                'ip_header_mode'  => ['enum', ['direct', 'cloudflare', 'nginx', 'xff']],
                 'trusted_proxies' => ['str', 0, 500],
             ],
             'turnstile' => [
@@ -241,6 +242,7 @@ final class SettingsController
         }
         $extra = ['saved' => array_keys($changes)];
         if (in_array('basic', $groups, true)) {
+            Seo::syncStaticFavicon();
             $extra['favicon'] = Seo::faviconUrl();
         }
         if (in_array('turnstile', $groups, true)) {
@@ -340,7 +342,7 @@ final class SettingsController
             'blog_title' => '博客标题', 'subtitle' => '副标题', 'footer_text' => '网站底部文字',
             'copyright' => '版权文字', 'site_seal_text' => '网站印章图标文字', 'epigraph' => '题记', 'seo_title' => '页面标题', 'seo_keywords' => '关键词',
             'seo_description' => '页面描述', 'timezone' => '时区', 'date_format' => '日期格式', 'time_format' => '时间格式',
-            'week_start' => '每周第一天', 'remember_login' => '记住登录', 'session_days' => '会话超时', 'todo_public' => '待办公开', 'trusted_proxies' => '可信反向代理',
+            'week_start' => '每周第一天', 'remember_login' => '记住登录', 'session_days' => '会话超时', 'todo_public' => '待办公开', 'ip_header_mode' => '访客真实 IP 来源', 'trusted_proxies' => '可信反向代理',
             'turnstile_enabled' => '登录人机验证', 'turnstile_site_key' => 'Site Key', 'turnstile_secret_key' => 'Secret Key',
             'nav_label_home' => '首页名称', 'nav_label_posts' => '日志模块名称', 'nav_label_albums' => '相册模块名称',
             'nav_label_drive' => '网盘模块名称', 'nav_label_nav' => '导航模块名称', 'nav_label_archive' => '归档模块名称',

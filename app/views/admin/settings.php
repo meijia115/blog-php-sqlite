@@ -584,11 +584,24 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
           <?php endforeach; ?>
         </select>
       </div>
-      <div class="pt-4 border-t border-dashed border-[#dcd3b2]">
+      <div class="pt-4 border-t border-dashed border-[#dcd3b2] space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <div class="font-serif font-bold">访客真实 IP 来源</div>
+            <div class="text-sm text-[#787268] font-hand">决定防爆破与留言限流读取哪种请求头，切勿乱开防伪造</div>
+          </div>
+          <?php $ipMode = (string) ($s['ip_header_mode'] ?? 'direct'); ?>
+          <select class="form-input max-w-[260px]" id="ip-header-mode" name="ip_header_mode">
+            <option value="direct"<?= $ipMode === 'direct' ? ' selected' : '' ?>>直连服务器 / Nginx 已还原真实 IP（默认，防伪造）</option>
+            <option value="cloudflare"<?= $ipMode === 'cloudflare' ? ' selected' : '' ?>>已接入 Cloudflare（仅信任 CF-Connecting-IP）</option>
+            <option value="nginx"<?= $ipMode === 'nginx' ? ' selected' : '' ?>>Nginx 反向代理（仅信任 X-Real-IP / XFF）</option>
+            <option value="xff"<?= $ipMode === 'xff' ? ' selected' : '' ?>>通用多级反代（仅信任 X-Forwarded-For）</option>
+          </select>
+        </div>
         <div class="form-group mb-0">
           <label for="trusted-proxies">可信反向代理 IP / CIDR 网段（选填）</label>
           <input type="text" class="form-input" id="trusted-proxies" name="trusted_proxies" value="<?= e((string) ($s['trusted_proxies'] ?? '')) ?>" placeholder="例如：103.21.244.0/22 或 *" maxlength="500">
-          <p class="text-xs text-[#787268] font-hand mt-2">本机回环（<span class="path-badge">127.0.0.1</span> / <span class="path-badge">::1</span>）与常见内网代理网关已默认自动信任；仅在网站直接面向外部公网 CDN 边缘节点回源时，才需在此补充 CDN 的回源 IP / 网段。</p>
+          <p class="text-xs text-[#787268] font-hand mt-2">本机回环（<span class="path-badge">127.0.0.1</span> / <span class="path-badge">::1</span>）与常见内网代理网关已默认自动信任；若网站直接套了 Cloudflare 回源且未在 Nginx 还原真实 IP，选「已接入 Cloudflare」并在上方补充 Cloudflare 回源网段（见 <span class="path-badge">cloudflare.com/ips</span>）。</p>
         </div>
       </div>
     </div>

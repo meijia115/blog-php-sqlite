@@ -45,7 +45,7 @@ View::end();
       </span>
       <?php endif; ?>
     </div>
-    <div class="admin-only absolute top-0 right-0 flex gap-2"><a href="<?= url('admin/post-edit', [], 'id=' . (int) $post['id']) ?>" class="text-xs text-[#787268] hover:text-theme-red transition-colors font-serif flex items-center gap-1"><i class="ph ph-pencil-simple"></i> 编辑</a></div>
+    <div class="admin-only post-admin-edit absolute top-0 right-0 flex gap-2"><a href="<?= url('admin/post-edit', [], 'id=' . (int) $post['id']) ?>" class="text-xs text-[#787268] hover:text-theme-red transition-colors font-serif flex items-center gap-1"><i class="ph ph-pencil-simple"></i> 编辑</a></div>
   </header>
 
   <?php if ($unlocked): ?>

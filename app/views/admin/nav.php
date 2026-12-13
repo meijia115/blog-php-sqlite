@@ -16,7 +16,7 @@ View::start('after'); ?>
       <input type="hidden" name="id">
       <div class="form-group mb-4"><label>分类名称 <span class="text-[#a93226]">*</span></label><input type="text" class="form-input" name="name" placeholder="如：常用工具" maxlength="30" required></div>
       <div class="form-group mb-4"><label>英文标识（选填）</label><input type="text" class="form-input" name="slug" placeholder="留空自动生成，如：tools" maxlength="50"><p class="text-[10px] text-[#787268] font-hand mt-1">用于唯一标识；留空则自动生成</p></div>
-      <div class="grid grid-cols-2 gap-4 mb-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div class="form-group"><label>排序</label><input type="number" class="form-input" name="sort" value="<?= count($cats) + 1 ?>"></div>
         <div class="form-group"><label>权限</label><select class="form-input" name="visibility"><option value="public">🌐 公开</option><option value="private">🔒 私有</option></select></div>
       </div>

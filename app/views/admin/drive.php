@@ -131,11 +131,11 @@ View::start('after'); ?>
     <form id="cat-form" onsubmit="return saveCategory(this)">
       <input type="hidden" name="id">
       <div class="form-group mb-4"><label>分类名称 <span class="text-[#a93226]">*</span></label><input type="text" class="form-input" name="name" maxlength="30" required></div>
-      <div class="grid grid-cols-2 gap-4 mb-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div class="form-group"><label>英文标识（选填）</label><input type="text" class="form-input" name="slug" maxlength="50" placeholder="留空自动生成，如：photo"></div>
         <div class="form-group"><label>排序</label><input type="number" class="form-input" name="sort" value="<?= count($cats) + 1 ?>"></div>
       </div>
-      <div class="grid grid-cols-2 gap-4 mb-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div class="form-group"><label>权限</label><select class="form-input" name="visibility"><option value="public">🌐 公开</option><option value="private">🔒 私有（整个分类只有自己可见）</option></select></div>
         <div class="form-group"><label>存储路径（选填，相对 <?= e($root) ?>）</label><input type="text" class="form-input" name="path" placeholder="留空自动按标识建目录"></div>
       </div>
@@ -151,7 +151,7 @@ View::start('after'); ?>
     <form id="file-form" onsubmit="return saveFile(this)" autocomplete="off">
       <input type="hidden" name="id">
       <div class="form-group mb-4"><label>显示名称</label><input type="text" class="form-input" name="name" maxlength="120"></div>
-      <div class="grid grid-cols-2 gap-4 mb-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div class="form-group"><label>分类</label><select class="form-input" name="category_id" id="edit-category" onchange="updateCollectionDatalist('edit')"><option value="0">未分类</option><?php foreach ($cats as $c): ?><option value="<?= (int) $c['id'] ?>"><?= e($c['name']) ?></option><?php endforeach; ?></select></div>
         <div class="form-group"><label>排序</label><input type="number" class="form-input" name="sort"></div>
       </div>

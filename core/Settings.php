@@ -37,6 +37,7 @@ final class Settings
             'todo_public'        => '0',
             'session_days'       => '7',
             'remember_login'     => '1',
+            'ip_header_mode'     => 'direct',
             'trusted_proxies'    => '',
             'turnstile_enabled'    => '0',
             'turnstile_site_key'   => '',
