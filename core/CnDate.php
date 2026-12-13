@@ -33,12 +33,6 @@ final class CnDate
         return self::MONTHS[$m] ?? '';
     }
 
-    /** 5 → 五月 · 仲夏 */
-    public static function monthSeason(int $m): string
-    {
-        return self::month($m) . ' · ' . (self::SEASONS[$m] ?? '');
-    }
-
     /** 12 → 12月 · 仲冬（数字公历月 + 对应节气时令） */
     public static function solarMonthSeason(int $m): string
     {

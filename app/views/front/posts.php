@@ -86,7 +86,7 @@ $firstYear = $years ? $years[0] : 0;
                     <span class="journal-entry-title-wrap">
                       <span class="category-tag">【<?= e($cat) ?>】</span>
                       <span class="entry-title-text" title="<?= e($p['title']) ?>"><?= e($p['title']) ?></span>
-                      <?php if ($p['is_pinned']): ?><i class="ph-fill ph-push-pin status-icon text-theme-red" title="置顶"></i><?php endif; ?>
+                      <?php if ($p['is_pinned']): ?><i class="ph ph-push-pin status-icon text-theme-red" title="置顶"></i><?php endif; ?>
                       <?php if ($p['visibility'] === 'password'): ?><i class="ph ph-lock-key status-icon status-lock-key" title="加密内容"></i><?php endif; ?>
                       <?php if ($p['visibility'] === 'private'): ?><i class="ph ph-eye-slash status-icon status-private" title="仅自己可见"></i><?php endif; ?>
                     </span>

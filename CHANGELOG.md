@@ -1,5 +1,21 @@
 # 更新记录
 
+## v1.2.19（静态资源深度瘦身与死代码清理）
+- **图标库极限瘦身**：
+  - 将 `app/views/admin/albums.php`、`app/views/admin/posts.php`、`app/views/front/posts.php` 与 `assets/js/pages/admin/posts.js` 中的 `ph-fill` 统一改为普通线性 `ph` 图标。
+  - 删除 `assets/icons/Phosphor-Fill.woff2` 并移除 `assets/icons/phosphor.css` 中的 `Phosphor-Fill` `@font-face` 与 `.ph-fill` 规则。
+  - 按全站实际使用的 155 个 `ph-*` 图标精简重写 `assets/icons/phosphor.css`（`79,022 B → 8,555 B`），并将 `assets/icons/Phosphor.woff2` 子集化（`147,380 B → 14,444 B`），验证 100% 码点覆盖。
+- **书法字体精准子集化**：
+  - 将 `assets/fonts/ma-shan-zheng-400.woff2` 按全站实际使用的汉字、干支、标题及数字标点精准子集化（`1,724,072 B → 59,576 B`），正文字体 `lxgw-wenkai-400.woff2` 与引用路径保持不变。
+- **死样式、死代码与过时文件清理**：
+  - `assets/css/shared.css`：移除已淘汰的 `.sidebar` 桌面/移动端旧规则及 0 引用的 `.file-encrypted`、`.file-encrypted.encrypted-unlocked`、`.filtered-out`（保持 `.book-container` `max-width: 1200px` 与解析动态类完整）。
+  - `assets/css/tailwind-utilities.css`：逐条扫描全站后移除 74 个 0 引用静态工具类及空的 `@media (min-width:1024px)` 块。
+  - `core/CnDate.php`：移除 0 引用的 `monthSeason()`。
+  - `assets/js/pages/admin/settings.js`：移除旧版 `#tab-...` / `#tab-timezone` 书签 hash 兼容解析 IIFE（统一走服务端 `?tab=` / `&sub=`）。
+  - 删除过时文件 `docs/SPEC.md`（及空目录 `docs/`）与 `tools/tw-classes.txt`。
+- **构建与版本同步**：
+  - 运行 `tools/build-assets.py` 重建 `front.bundle.css`（`168,618 B → 164,283 B`）与 `admin.bundle.css`（`176,573 B → 172,238 B`），并升级 `SY_VERSION` 至 `1.2.19`。
+
 ## v1.2.18（全站防闪烁与跨页体验优化）
 - **本地字体同步加载与 `.woff2` 预加载**：
   - `app/views/partials/head.php`（`$fontMode === 'local'`）与 `app/views/install/layout.php` 将本地 `assets/fonts/fonts.css` 改为同步样式表加载，并在前台/后台头部提前以 `crossorigin` 预加载 `ma-shan-zheng-400.woff2` 与 `lxgw-wenkai-400.woff2`，消除侧栏书法标题与正文首次渲染回闪（外链 CDN 模式保持异步非阻塞）。

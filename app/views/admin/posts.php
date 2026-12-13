@@ -161,7 +161,7 @@ View::start('after'); ?>
         <?php $v = $visLabel[$p['visibility']] ?? $visLabel['public']; $future = $p['status'] === 'publish' && (string) $p['published_at'] > now(); ?>
         <tr>
           <td class="col-chk"><input type="checkbox" value="<?= (int) $p['id'] ?>"></td>
-          <td class="text-center col-pin"><button type="button" class="pin-btn<?= $p['is_pinned'] ? ' active' : '' ?>" title="<?= $p['is_pinned'] ? '已置顶（点击取消）' : '点击置顶' ?>" onclick="togglePin(this, <?= (int) $p['id'] ?>)"><i class="<?= $p['is_pinned'] ? 'ph-fill' : 'ph' ?> ph-push-pin"></i></button></td>
+          <td class="text-center col-pin"><button type="button" class="pin-btn<?= $p['is_pinned'] ? ' active' : '' ?>" title="<?= $p['is_pinned'] ? '已置顶（点击取消）' : '点击置顶' ?>" onclick="togglePin(this, <?= (int) $p['id'] ?>)"><i class="ph ph-push-pin"></i></button></td>
           <td class="col-title"><a class="admin-title-link" href="<?= url('post', ['id' => $p['id']]) ?>" target="_blank"><?= e($p['title']) ?></a></td>
           <td class="col-cat"><span class="tag tag-red"><?= e($p['category_name'] ?: '未分类') ?></span></td>
           <td class="whitespace-nowrap col-date"><?= e(Time::date($p['published_at'])) ?></td>

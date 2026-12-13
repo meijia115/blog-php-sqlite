@@ -95,30 +95,8 @@ body {
 }
 
 /* -------------------------------------------------------------------
-   4. 侧边栏 (Sidebar)
+   4. 侧边栏导航项 (Sidebar Nav Links)
    ------------------------------------------------------------------- */
-.sidebar {
-  width: 240px;
-  color: #d0d0d0;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
-
-.sidebar nav {
-  flex: 1;
-  padding: 1.5rem 1.25rem;
-  overflow-y: auto;
-}
-
-.sidebar nav ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.sidebar nav ul > li + li { margin-top: 1rem; }
-
 .nav-link {
   position: relative;
   display: flex;
@@ -1268,14 +1246,8 @@ body:not(.is-admin) .entry-private { display: none !important; }
   border-style: dashed;
 }
 
-.file-encrypted { opacity: 0.75; }
-
-.file-encrypted.encrypted-unlocked { opacity: 1; }
-
 body:not(.is-admin) .file-private,
 body:not(.is-admin) .section-private { display: none !important; }
-
-.filtered-out { display: none !important; }
 
 /* -------------------------------------------------------------------
    17. 分页 (Pagination)
@@ -2596,54 +2568,6 @@ details > summary::-webkit-details-marker { display: none; }
   }
 
   .content { padding: 1.25rem 1rem !important; }
-
-  .sidebar {
-    width: 100% !important;
-    min-height: auto;
-    padding: 0;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 999;
-    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
-  }
-
-  .sidebar nav {
-    position: fixed;
-    top: 0;
-    left: -290px;
-    width: 275px;
-    height: 100vh;
-    height: 100dvh;
-    background: linear-gradient(175deg, #2c2a29 0%, #1f1d1c 50%, #1a1817 100%);
-    z-index: 999;
-    padding: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    transition: left 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .sidebar nav.open {
-    left: 0;
-    box-shadow: 8px 0 40px rgba(0, 0, 0, 0.55);
-  }
-
-  .sidebar nav ul {
-    display: flex !important;
-    flex-direction: column;
-    gap: 2px;
-    padding: 0.75rem 10px;
-    margin: 0;
-    list-style: none;
-    flex: 1;
-  }
-
-  .sidebar nav ul li { margin: 0; }
 
   .nav-link {
     padding: 13px 14px;

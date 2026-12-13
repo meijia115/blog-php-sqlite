@@ -778,40 +778,6 @@ function saveSettings(form) {
   });
 })();
 
-/* 打开时安全定位到地址里的 #tab-xxx（支持 #tab-storage:subtab-media 二级子页签定位，兼容旧书签 #tab-timezone） */
-(function () {
-  var h = location.hash.replace('#', '');
-  if (!h) return;
-  var parts = h.split(':');
-  var tabId = parts[0] || '';
-  var subId = parts[1] || '';
-  if (tabId === 'tab-timezone') {
-    var basicBtn = document.querySelector('.tab-btn[onclick*="tab-basic"]');
-    if (basicBtn) switchTab(basicBtn, 'tab-basic');
-    var tzDetails = document.getElementById('basic-timezone-details');
-    if (tzDetails) {
-      tzDetails.open = true;
-      if (tzDetails.scrollIntoView) {
-        setTimeout(function () { tzDetails.scrollIntoView({ block: 'center' }); }, 60);
-      }
-    }
-    return;
-  }
-  if (!/^tab-[a-z0-9-]+$/i.test(tabId)) return;
-  var btns = document.querySelectorAll('.tab-btn');
-  for (var i = 0; i < btns.length; i++) {
-    var oc = btns[i].getAttribute('onclick') || '';
-    if (oc.indexOf("'" + tabId + "'") > -1) {
-      switchTab(btns[i], tabId);
-      break;
-    }
-  }
-  if (subId && /^subtab-[a-z0-9-]+$/i.test(subId)) {
-    var subBtn = document.querySelector('#' + tabId + ' .sub-tab-btn[onclick*="' + subId + '"]');
-    if (subBtn) switchSubTab(subBtn, subId);
-  }
-})();
-
 /* ---------- 备份还原 ---------- */
 var FREQ_TXT = { daily: '每天', weekly: '每周一', monthly: '每月 1 日', manual: '' };
 function updateBackupPreview() {

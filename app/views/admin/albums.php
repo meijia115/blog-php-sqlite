@@ -414,7 +414,7 @@ View::start('after'); ?>
           <div class="photo-thumb-wrap">
             <input type="checkbox" class="photo-checkbox" value="<?= (int) $ph['id'] ?>" onclick="event.stopPropagation()">
             <span class="photo-hidden-badge<?= $isHidden ? '' : ' hidden' ?>"><i class="ph ph-eye-slash"></i> 已隐藏</span>
-            <button type="button" class="photo-cover-btn<?= $isCover ? ' is-cover' : '' ?>" title="设为所在相册的封面" onclick="event.stopPropagation(); setCover(<?= (int) $ph['id'] ?>)"><i class="<?= $isCover ? 'ph-fill' : 'ph' ?> ph-star"></i></button>
+            <button type="button" class="photo-cover-btn<?= $isCover ? ' is-cover' : '' ?>" title="设为所在相册的封面" onclick="event.stopPropagation(); setCover(<?= (int) $ph['id'] ?>)"><i class="ph ph-star"></i></button>
             <img src="<?= e($pj['thumb']) ?>" alt="" loading="lazy" onclick="openEditPhotoModal(this.closest('.admin-photo'))" title="点击编辑标题和描述">
             <div class="photo-quick-bar">
               <button type="button" class="photo-quick-btn photo-vis-btn<?= $isHidden ? ' is-hidden' : '' ?>" title="<?= $isHidden ? '当前已隐藏，点击恢复前台显示' : '点击在前台隐藏此照片' ?>" aria-label="<?= $isHidden ? '恢复前台显示' : '在前台隐藏' ?>" onclick="event.stopPropagation(); togglePhotoHidden(<?= (int) $ph['id'] ?>, this)"><i class="ph <?= $isHidden ? 'ph-eye-slash' : 'ph-eye' ?>"></i></button>

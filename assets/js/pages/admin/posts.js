@@ -47,7 +47,7 @@
       if (!res.ok) return;
       btn.classList.toggle('active', pin);
       btn.title = pin ? '已置顶（点击取消）' : '点击置顶';
-      btn.querySelector('i').className = (pin ? 'ph-fill' : 'ph') + ' ph-push-pin';
+      btn.querySelector('i').className = 'ph ph-push-pin';
     });
   };
   /* ---------- 文章附件弹窗（真实接口） ---------- */
