@@ -40,7 +40,7 @@ function jumpToBackupStorage() {
     switchSubTab(subBtn, 'subtab-business');
   }
   var sel = document.getElementById('storage-backup-instance');
-  var card = sel && sel.closest ? sel.closest('.stat-card') : null;
+  var card = sel && sel.closest ? sel.closest('.admin-panel, .stat-card') : null;
   if (card && card.scrollIntoView) {
     setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
   }
@@ -304,6 +304,10 @@ function applyTurnstileState(ts) {
     tsTag.className = 'tag ' + (ts.active ? 'tag-green' : (ts.enabled ? 'tag-yellow' : 'tag-gray'));
     tsTag.textContent = ts.active ? '已生效' : (ts.enabled ? '未配齐密钥，暂未生效' : '未启用');
   }
+  var tsMeta = document.getElementById('meta-security-turnstile');
+  if (tsMeta) {
+    tsMeta.textContent = ts.active ? '已生效' : (ts.enabled ? '未配齐密钥' : '未启用');
+  }
   var secInput = document.getElementById('turnstile-secret-key');
   var clrWrap = document.getElementById('turnstile-clear-wrap');
   var clrChk = document.getElementById('turnstile-secret-clear');
@@ -315,6 +319,78 @@ function applyTurnstileState(ts) {
   if (clrWrap) clrWrap.classList.toggle('hidden', !ts.secret_set);
 }
 
+var IP_MODE_SHORT = { direct: '直连默认', cloudflare: 'Cloudflare', nginx: 'Nginx 反代', xff: '多级 XFF' };
+
+function syncAccordionMeta(acc) {
+  if (!acc || !acc.id) return;
+  var id = acc.id;
+  if (id === 'basic-nav-labels-details') {
+    var cnt = 0;
+    acc.querySelectorAll('.nav-label-input, .nav-sub-input').forEach(function (inp) {
+      if (String(inp.value || '').trim() !== '') cnt++;
+    });
+    var mNav = document.getElementById('meta-nav-labels');
+    if (mNav) mNav.textContent = cnt > 0 ? ('已自定义 ' + cnt + ' 项') : '默认文案';
+  } else if (id === 'basic-timezone-details') {
+    var tzEl = document.getElementById('setting-timezone');
+    var tfEl = document.getElementById('setting-time-format');
+    var mTz = document.getElementById('meta-timezone');
+    if (mTz && tzEl && tfEl) {
+      mTz.textContent = tzEl.value + ' · ' + (tfEl.value === 'h:i A' ? '12h' : '24h');
+    }
+  } else if (id === 'basic-drive-details') {
+    var lyrEl = document.getElementById('setting-drive-lyrics');
+    var mLyr = document.getElementById('meta-drive-lyrics');
+    if (mLyr && lyrEl) {
+      mLyr.textContent = lyrEl.value === '1' ? '歌词匹配：已启用' : '歌词匹配：已禁用';
+    }
+  } else if (id === 'basic-advanced-details') {
+    var rwChecked = acc.querySelector('input[name="url_rewrite"]:checked');
+    var mRw = document.getElementById('meta-url-rewrite');
+    if (mRw && rwChecked) {
+      mRw.textContent = rwChecked.value === '1' ? '简洁网址：已开启' : '默认稳妥';
+    }
+  } else if (id === 'security-ip-details') {
+    var ipEl = document.getElementById('ip-header-mode');
+    var mIp = document.getElementById('meta-security-ip');
+    if (mIp && ipEl) {
+      mIp.textContent = IP_MODE_SHORT[ipEl.value] || '直连默认';
+    }
+  } else if (id === 'security-turnstile-details') {
+    var tsEnEl = document.getElementById('turnstile-enabled');
+    var mTs = document.getElementById('meta-security-turnstile');
+    if (mTs && tsEnEl) {
+      if (tsEnEl.value !== '1') {
+        mTs.textContent = '未启用';
+      } else {
+        var siteEl = document.getElementById('turnstile-site-key');
+        var secEl = document.getElementById('turnstile-secret-key');
+        var clrWrap = document.getElementById('turnstile-clear-wrap');
+        var clrChk = document.getElementById('turnstile-secret-clear');
+        var hasSite = siteEl && String(siteEl.value || '').trim() !== '';
+        var hadSec = clrWrap && !clrWrap.classList.contains('hidden') && !(clrChk && clrChk.checked);
+        var hasSec = (secEl && String(secEl.value || '').trim() !== '') || hadSec;
+        mTs.textContent = (hasSite && hasSec) ? '已生效' : '未配齐密钥';
+      }
+    }
+  } else if (id === 'backup-policy-details') {
+    var bkEnEl = document.getElementById('backup-enabled');
+    var bkFreqEl = document.getElementById('backup-frequency');
+    var bkTimeEl = document.getElementById('backup-time');
+    var mBk = document.getElementById('meta-backup-policy');
+    if (mBk && bkEnEl && bkFreqEl) {
+      if (bkEnEl.value !== '1') {
+        mBk.textContent = '已停用';
+      } else {
+        var fMap = { daily: '每天', weekly: '每周一', monthly: '每月1日', manual: '仅手动' };
+        var fTxt = fMap[bkFreqEl.value] || bkFreqEl.value;
+        var tTxt = bkFreqEl.value === 'manual' ? '' : (' ' + ((bkTimeEl && bkTimeEl.value) || '03:00'));
+        mBk.textContent = '已启用 · ' + fTxt + tTxt;
+      }
+    }
+  }
+}
+
 /* ===================== 模块名称 & AI 写作助手配置 ===================== */
 function resetNavLabels() {
   document.querySelectorAll('.nav-label-input, .nav-sub-input').forEach(function (inp) {
@@ -322,6 +398,11 @@ function resetNavLabels() {
   });
   var dh = document.getElementById('basic-dirty-hint');
   if (dh) dh.classList.remove('hidden');
+  var navAcc = document.getElementById('basic-nav-labels-details');
+  if (navAcc) {
+    navAcc.classList.add('is-dirty');
+    syncAccordionMeta(navAcc);
+  }
   showToast('已清空自定义名称与英文副标题（保存后恢复默认）');
 }
 
@@ -524,6 +605,19 @@ function changePassword() {
 function saveSettings(form) {
   var data = {};
   if (form.getAttribute('data-groups')) data.groups = form.getAttribute('data-groups');
+  var tzKeys = ['timezone', 'date_format', 'time_format', 'week_start'];
+  var tzChanged = tzKeys.some(function (k) {
+    var el = form.elements[k];
+    if (!el) return false;
+    var initVal = el.getAttribute('data-init-value');
+    if (initVal !== null) return el.value !== initVal;
+    if (el.options && el.options.length) {
+      for (var i = 0; i < el.options.length; i++) {
+        if (el.options[i].defaultSelected) return el.value !== el.options[i].value;
+      }
+    }
+    return false;
+  });
   Array.prototype.forEach.call(form.elements, function (el) {
     if (!el.name || el.disabled) return;
     if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) return;
@@ -537,9 +631,21 @@ function saveSettings(form) {
     if (res && res.ai) applyAiState(res.ai);
     if (res && res.rewrite_error) setRewriteAlert(res.msg);
     else if (res && res.ok && data.groups && data.groups.indexOf('url') > -1) setRewriteAlert('');
+    var isTsGroup = (data.groups || '').indexOf('turnstile') > -1;
+    if (res && !res.ok) {
+      var msgStr = String(res.msg || '');
+      if ((isTsGroup && (res.confirm || /Turnstile|人机验证|Site Key|Secret Key/i.test(msgStr)))) {
+        var tsAcc = document.getElementById('security-turnstile-details');
+        if (tsAcc) tsAcc.open = true;
+      }
+      if (/可信代理/.test(msgStr)) {
+        var ipAcc = document.getElementById('security-ip-details');
+        if (ipAcc) ipAcc.open = true;
+      }
+    }
     /* 伪静态 / Turnstile 连通探测未通过时的二次确认 */
     if (!res.ok && res.confirm) {
-      var isTs = (data.groups || '').indexOf('turnstile') > -1;
+      var isTs = isTsGroup;
       syConfirm({
         title: isTs ? '人机验证服务器连通警告' : '无法自动探测伪静态',
         msg: res.msg + (isTs ? '\n\n确定仍要强行启用人机验证吗？' : '\n\n如果你确认服务器已经配置好了伪静态规则，要仍然开启简洁网址吗？'),
@@ -559,6 +665,11 @@ function saveSettings(form) {
         var dh = document.getElementById(hintId);
         if (dh) dh.classList.add('hidden');
       }
+      form.querySelectorAll('.sy-accordion.is-dirty').forEach(function (acc) {
+        acc.classList.remove('is-dirty');
+      });
+      form.querySelectorAll('.sy-accordion').forEach(syncAccordionMeta);
+      if (res && res.turnstile) applyTurnstileState(res.turnstile);
     }
     if (res.ok && res.trusted_proxies !== undefined) {
       var tpInput = document.getElementById('trusted-proxies');
@@ -574,22 +685,35 @@ function saveSettings(form) {
         if (iconLink) iconLink.href = res.favicon;
       }
     }
-    /* 时区变更需重算页面时间显示，刷新同步 */
-    if (res.ok && ((data.groups && data.groups.indexOf('timezone') > -1) || res.reload)) {
-      if (data.groups && data.groups.indexOf('timezone') > -1) location.hash = 'tab-timezone';
+    /* 时区或日期时间显示格式变更需重算页面时间显示，刷新同步 */
+    var tzSaved = Array.isArray(res.saved) && tzKeys.some(function (k) {
+      return res.saved.indexOf(k) > -1;
+    });
+    if (res.ok && ((tzSaved && tzChanged) || res.reload)) {
       setTimeout(function () { location.reload(); }, 700);
     }
   });
   return false;
 }
 
-/* 所有设置表单：检测到修改后在底部保存条提示“有未保存改动” */
+/* 所有设置表单：检测到修改后在底部保存条与折叠头提示“有未保存改动”，并同步摘要 */
 (function () {
+  ['setting-timezone', 'setting-date-format', 'setting-time-format', 'setting-week-start'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.setAttribute('data-init-value', el.value);
+  });
+
   document.querySelectorAll('form[data-dirty-hint]').forEach(function (f) {
     var dh = document.getElementById(f.getAttribute('data-dirty-hint'));
-    if (!dh) return;
     ['input', 'change'].forEach(function (ev) {
-      f.addEventListener(ev, function () { dh.classList.remove('hidden'); });
+      f.addEventListener(ev, function (e) {
+        if (dh) dh.classList.remove('hidden');
+        var acc = e.target && e.target.closest ? e.target.closest('.sy-accordion') : null;
+        if (acc) {
+          acc.classList.add('is-dirty');
+          syncAccordionMeta(acc);
+        }
+      });
     });
   });
 
@@ -635,13 +759,25 @@ function saveSettings(form) {
   });
 })();
 
-/* 打开时安全定位到地址里的 #tab-xxx（支持 #tab-storage:subtab-media 二级子页签定位，保留 hash） */
+/* 打开时安全定位到地址里的 #tab-xxx（支持 #tab-storage:subtab-media 二级子页签定位，兼容旧书签 #tab-timezone） */
 (function () {
   var h = location.hash.replace('#', '');
   if (!h) return;
   var parts = h.split(':');
   var tabId = parts[0] || '';
   var subId = parts[1] || '';
+  if (tabId === 'tab-timezone') {
+    var basicBtn = document.querySelector('.tab-btn[onclick*="tab-basic"]');
+    if (basicBtn) switchTab(basicBtn, 'tab-basic');
+    var tzDetails = document.getElementById('basic-timezone-details');
+    if (tzDetails) {
+      tzDetails.open = true;
+      if (tzDetails.scrollIntoView) {
+        setTimeout(function () { tzDetails.scrollIntoView({ block: 'center' }); }, 60);
+      }
+    }
+    return;
+  }
   if (!/^tab-[a-z0-9-]+$/i.test(tabId)) return;
   var btns = document.querySelectorAll('.tab-btn');
   for (var i = 0; i < btns.length; i++) {
@@ -680,6 +816,9 @@ function saveBackupSettings(form) {
     if (r.ok) {
       var dh = document.getElementById('backup-dirty-hint');
       if (dh) dh.classList.add('hidden');
+      form.querySelectorAll('.sy-accordion.is-dirty').forEach(function (acc) {
+        acc.classList.remove('is-dirty');
+      });
       setTimeout(function () { location.hash = 'tab-backup'; location.reload(); }, 700);
     }
   });

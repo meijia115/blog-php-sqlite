@@ -3,6 +3,20 @@
 /* 防止 Flex 书本容器中的主栏被内部长文本/未折行内容横向撑宽 */
 main.tex-paper { min-width: 0; }
 
+/* 无右侧目录的长文详情：桌面端收敛到 740px 纸书行宽（保持外框 1200px 不变） */
+@media (min-width: 768px) {
+  .post-no-toc > header,
+  .post-no-toc .article-body,
+  .post-no-toc .locked-article,
+  .post-no-toc .post-detail-tags,
+  .post-no-toc .post-prev-next,
+  .post-no-toc .cmt-section {
+    width: 100%;
+    max-width: 740px;
+    margin-inline: auto;
+  }
+}
+
 /* ===================================================================
    评论区 · 信笺样式（三处共用：日志详情 / 相册详情 / 网盘详情）
    结构：标题 → 评论框（在上）→ 评论列表（在下）

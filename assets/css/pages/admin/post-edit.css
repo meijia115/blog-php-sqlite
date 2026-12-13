@@ -170,7 +170,7 @@
 }
 .attr-pill.is-scheduled {
   border-color: #d48806;
-  color: #a86800;
+  color: var(--state-warn-text);
   background: rgba(212, 172, 13, 0.1);
 }
 .attr-toggle-btn {
@@ -281,7 +281,7 @@
   margin: 0;
 }
 .attr-hint.is-scheduled {
-  color: #a86800;
+  color: var(--state-warn-text);
   font-weight: bold;
 }
 

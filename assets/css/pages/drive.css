@@ -43,6 +43,6 @@
 .collection-lock { top: 8px; right: auto; left: 24px; font-size: 0.9rem; }
 .file-name { font-family:var(--font-serif);font-size:0.9rem;text-align:center;line-height:1.4;color:var(--text-main);margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden }
 .file-meta { font-size:0.7rem;color:var(--text-hint);font-family:var(--font-hand) }
-.lock-icon { position:absolute;top:8px;right:8px;color:#bfa57d;font-size:1rem }
+.lock-icon { position:absolute;top:8px;right:8px;color:var(--gold-text);font-size:1rem }
 .drive-group { scroll-margin-top:1.5rem }
 @media(max-width:768px) { .file-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:1rem} .drive-group{scroll-margin-top:4.5rem} }

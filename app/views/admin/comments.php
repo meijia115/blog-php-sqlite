@@ -47,8 +47,21 @@ View::start('after'); ?>
       <h3>评论设置</h3>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('comment-settings-modal')"><i class="ph ph-x"></i></button>
     </div>
+    <?php
+      $countLines = static function ($txt): int {
+          $lines = preg_split('/\r\n|\r|\n/', trim((string) $txt)) ?: [];
+          $lines = array_filter(array_map('trim', $lines), 'strlen');
+          return count($lines);
+      };
+      $blockTotal = $countLines($s['comment_block_words'] ?? '')
+          + $countLines($s['comment_block_ips'] ?? '')
+          + $countLines($s['comment_block_emails'] ?? '');
+      $blockSummary = $blockTotal > 0 ? ('已配置 ' . $blockTotal . ' 条') : '未配置';
+      $mailEnabled = ($s['mail_enabled'] ?? '0') === '1';
+      $mailSummary = $mailEnabled ? '已开启' : '未开启';
+    ?>
     <form data-api="commentSettings" onsubmit="return saveCommentSettings(this)">
-  <div class="stat-card mb-8">
+  <div class="admin-panel mb-5">
     <h4 class="font-serif font-bold text-lg mb-4">审核与验证</h4>
     <div class="space-y-4">
       <div class="flex items-center justify-between gap-4">
@@ -66,33 +79,54 @@ View::start('after'); ?>
         </select>
       </div>
     </div>
-    <p class="text-sm text-[#787268] font-hand mt-4"><i class="ph ph-info text-[#4a6b65] mr-1"></i> 无论是否开启，系统都会自动拦截：隐藏陷阱字段被填写、页面打开 3 秒内就提交、同一 IP 30 秒内重复提交或 1 小时超过 10 条。链接超过 3 个的会自动进入待审核。</p>
+    <p class="text-sm text-[#787268] font-hand mt-4 mb-0"><i class="ph ph-info text-[#4a6b65] mr-1"></i> 无论是否开启，系统都会自动拦截：隐藏陷阱字段被填写、页面打开 3 秒内就提交、同一 IP 30 秒内重复提交或 1 小时超过 10 条。链接超过 3 个的会自动进入待审核。</p>
   </div>
-  <div class="stat-card mb-8">
-    <h4 class="font-serif font-bold text-lg mb-4">黑名单</h4>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="form-group"><label>关键词（命中后进入待审核）</label><textarea class="form-input" name="comment_block_words" rows="6" placeholder="每行一个"><?= e($s['comment_block_words']) ?></textarea></div>
-      <div class="form-group"><label>IP（直接拦截）</label><textarea class="form-input" name="comment_block_ips" rows="6" placeholder="每行一个，如 1.2.3.4&#10;以 . 结尾表示整段，如 1.2.3."><?= e($s['comment_block_ips']) ?></textarea></div>
-      <div class="form-group"><label>邮箱（直接拦截）</label><textarea class="form-input" name="comment_block_emails" rows="6" placeholder="每行一个，如 spam@x.com&#10;以 @ 开头表示整个域名，如 @x.com"><?= e($s['comment_block_emails']) ?></textarea></div>
+
+  <details class="sy-accordion mb-5" id="comment-blacklist-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-prohibit"></i><span>黑名单（关键词 / IP / 邮箱）</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta" id="meta-comment-blacklist"><?= e($blockSummary) ?></span>
+        <span class="sy-accordion-dirty" title="有未保存改动"></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="form-group mb-0"><label>关键词（命中后进入待审核）</label><textarea class="form-input" name="comment_block_words" rows="6" placeholder="每行一个"><?= e($s['comment_block_words']) ?></textarea></div>
+        <div class="form-group mb-0"><label>IP（直接拦截）</label><textarea class="form-input" name="comment_block_ips" rows="6" placeholder="每行一个，如 1.2.3.4&#10;以 . 结尾表示整段，如 1.2.3."><?= e($s['comment_block_ips']) ?></textarea></div>
+        <div class="form-group mb-0"><label>邮箱（直接拦截）</label><textarea class="form-input" name="comment_block_emails" rows="6" placeholder="每行一个，如 spam@x.com&#10;以 @ 开头表示整个域名，如 @x.com"><?= e($s['comment_block_emails']) ?></textarea></div>
+      </div>
     </div>
-  </div>
-  <div class="stat-card mb-8">
-    <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
-      <h4 class="font-serif font-bold text-lg">新留言邮件通知</h4>
-      <select class="form-input max-w-[150px]" name="mail_enabled"><option value="0"<?= $s['mail_enabled'] !== '1' ? ' selected' : '' ?>>关闭</option><option value="1"<?= $s['mail_enabled'] === '1' ? ' selected' : '' ?>>开启</option></select>
+  </details>
+
+  <details class="sy-accordion mb-5" id="comment-mail-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-envelope-simple"></i><span>新留言邮件通知</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta" id="meta-comment-mail"><?= e($mailSummary) ?></span>
+        <span class="sy-accordion-dirty" title="有未保存改动"></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
+        <span class="font-serif font-bold text-sm text-[#2c2c2c]">邮件提醒开关</span>
+        <select class="form-input max-w-[150px]" name="mail_enabled"><option value="0"<?= !$mailEnabled ? ' selected' : '' ?>>关闭</option><option value="1"<?= $mailEnabled ? ' selected' : '' ?>>开启</option></select>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="form-group"><label>接收通知的邮箱</label><input type="email" class="form-input" name="mail_to" value="<?= e($s['mail_to']) ?>" placeholder="you@example.com"></div>
+        <div class="form-group"><label>SMTP 服务器</label><input type="text" class="form-input" name="smtp_host" value="<?= e($s['smtp_host']) ?>" placeholder="如 smtp.qq.com"></div>
+        <div class="form-group"><label>端口 / 加密</label><div class="flex gap-2"><input type="number" class="form-input w-24" name="smtp_port" value="<?= e($s['smtp_port']) ?>">
+          <select class="form-input" name="smtp_secure"><?php foreach (['ssl' => 'SSL（465）', 'tls' => 'STARTTLS（587）', 'none' => '不加密（25）'] as $v => $n): ?><option value="<?= $v ?>"<?= $s['smtp_secure'] === $v ? ' selected' : '' ?>><?= $n ?></option><?php endforeach; ?></select></div></div>
+        <div class="form-group"><label>SMTP 账号</label><input type="text" class="form-input" name="smtp_user" value="<?= e($s['smtp_user']) ?>" autocomplete="off"></div>
+        <div class="form-group"><label>SMTP 密码 / 授权码</label><input type="password" class="form-input" name="smtp_pass" placeholder="<?= $s['smtp_pass'] !== '' ? '已设置，留空表示不修改' : 'QQ / 163 邮箱请填「授权码」' ?>" autocomplete="new-password"></div>
+        <div class="form-group"><label>发件地址（留空同账号）</label><input type="email" class="form-input" name="smtp_from" value="<?= e($s['smtp_from']) ?>"></div>
+      </div>
+      <p class="text-sm text-[#787268] font-hand mt-3"><i class="ph ph-info text-[#4a6b65] mr-1"></i> 访客发表留言或博主回复访客（含悄悄话）后，系统会在页面返回后异步发信。可直接点「发送测试邮件」用当前填写参数测试，测试通过后再保存即可。</p>
+      <button type="button" class="btn btn-outline btn-sm mt-2" onclick="testMail(this)"><i class="ph ph-paper-plane-tilt"></i> 发送测试邮件</button>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="form-group"><label>接收通知的邮箱</label><input type="email" class="form-input" name="mail_to" value="<?= e($s['mail_to']) ?>" placeholder="you@example.com"></div>
-      <div class="form-group"><label>SMTP 服务器</label><input type="text" class="form-input" name="smtp_host" value="<?= e($s['smtp_host']) ?>" placeholder="如 smtp.qq.com"></div>
-      <div class="form-group"><label>端口 / 加密</label><div class="flex gap-2"><input type="number" class="form-input w-24" name="smtp_port" value="<?= e($s['smtp_port']) ?>">
-        <select class="form-input" name="smtp_secure"><?php foreach (['ssl' => 'SSL（465）', 'tls' => 'STARTTLS（587）', 'none' => '不加密（25）'] as $v => $n): ?><option value="<?= $v ?>"<?= $s['smtp_secure'] === $v ? ' selected' : '' ?>><?= $n ?></option><?php endforeach; ?></select></div></div>
-      <div class="form-group"><label>SMTP 账号</label><input type="text" class="form-input" name="smtp_user" value="<?= e($s['smtp_user']) ?>" autocomplete="off"></div>
-      <div class="form-group"><label>SMTP 密码 / 授权码</label><input type="password" class="form-input" name="smtp_pass" placeholder="<?= $s['smtp_pass'] !== '' ? '已设置，留空表示不修改' : 'QQ / 163 邮箱请填「授权码」' ?>" autocomplete="new-password"></div>
-      <div class="form-group"><label>发件地址（留空同账号）</label><input type="email" class="form-input" name="smtp_from" value="<?= e($s['smtp_from']) ?>"></div>
-    </div>
-    <p class="text-sm text-[#787268] font-hand mt-3"><i class="ph ph-info text-[#4a6b65] mr-1"></i> 访客发表留言或博主回复访客（含悄悄话）后，系统会在页面返回后异步发信。可直接点「发送测试邮件」用当前填写参数测试，测试通过后再保存即可。</p>
-    <button type="button" class="btn btn-outline btn-sm mt-3" onclick="testMail(this)"><i class="ph ph-paper-plane-tilt"></i> 发送测试邮件</button>
-  </div>
+  </details>
   <div class="modal-foot"><button type="button" class="btn btn-outline" onclick="closeModal('comment-settings-modal')">取消</button><button class="btn btn-primary" type="submit"><i class="ph ph-floppy-disk"></i> 保存设置</button></div>
   </form>
   </div>

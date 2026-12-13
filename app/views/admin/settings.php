@@ -133,9 +133,6 @@
                 <button type="button" class="tab-btn" onclick="switchTab(this,'tab-security')">
                     <i class="ph ph-lock mr-1"></i> 安全设置
                 </button>
-                <button type="button" class="tab-btn" onclick="switchTab(this,'tab-timezone')">
-                    <i class="ph ph-clock mr-1"></i> 时区设置
-                </button>
                 <button type="button" class="tab-btn" onclick="switchTab(this,'tab-backup')">
                     <i class="ph ph-cloud-arrow-up mr-1"></i> 备份还原
                 </button>
@@ -143,9 +140,9 @@
 
             <!-- Tab 1: 基础设置（统一单表单保存，不再漏存） -->
             <div class="tab-panel active" id="tab-basic">
-  <form id="basic-settings-form" data-groups="basic,nav_labels,seo,url" data-dirty-hint="basic-dirty-hint" onsubmit="return saveSettings(this)">
+  <form id="basic-settings-form" data-groups="basic,nav_labels,timezone,seo,url" data-dirty-hint="basic-dirty-hint" onsubmit="return saveSettings(this)">
   <input type="hidden" name="force" id="url-force" value="">
-  <div class="stat-card mb-6">
+  <div class="admin-panel mb-6">
     <h4 class="font-serif font-bold text-lg mb-4">博客基本信息</h4>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
       <div class="form-group"><label>博客标题</label><input type="text" class="form-input" name="blog_title" value="<?= e($s['blog_title']) ?>" maxlength="50" required></div>
@@ -169,41 +166,7 @@
     </div>
   </div>
 
-  <?php $modDefs = Settings::moduleDefaults(); $subDefs = Settings::moduleSubDefaults(); ?>
-  <div class="stat-card mb-6">
-    <div class="flex justify-between items-center mb-3 gap-2 flex-wrap">
-      <div>
-        <h4 class="font-serif font-bold text-lg m-0">左侧书脊与模块名称自定义</h4>
-        <p class="text-xs text-[#787268] font-hand mt-1">模块名限 2–6 个汉字或 2–12 个英文字符，英文副标题限 40 字符以内；留空均自动回退默认文案。</p>
-      </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="resetNavLabels()"><i class="ph ph-arrow-counter-clockwise"></i> 恢复默认</button>
-    </div>
-    <div class="mod-label-table">
-      <div class="mod-label-head" aria-hidden="true">
-        <span>默认模块</span>
-        <span>书脊 / 页面主标题</span>
-        <span>列表页英文副标题</span>
-      </div>
-      <?php foreach ($modDefs as $mKey => $mDef): ?>
-        <?php $hasSub = isset($subDefs[$mKey]); ?>
-        <div class="mod-label-row">
-          <div class="mod-label-name"><?= e($mDef) ?></div>
-          <div class="mod-label-col">
-            <input type="text" class="form-input nav-label-input" id="nav-label-<?= e($mKey) ?>" name="nav_label_<?= e($mKey) ?>" value="<?= e((string) ($s['nav_label_' . $mKey] ?? '')) ?>" placeholder="<?= e($mDef) ?>" maxlength="12" autocomplete="off" aria-label="<?= e($mDef) ?>书脊 / 页面主标题">
-          </div>
-          <div class="mod-label-col">
-            <?php if ($hasSub): ?>
-              <input type="text" class="form-input nav-sub-input" id="nav-sub-<?= e($mKey) ?>" name="nav_sub_<?= e($mKey) ?>" value="<?= e((string) ($s['nav_sub_' . $mKey] ?? '')) ?>" placeholder="<?= e($subDefs[$mKey]) ?>" maxlength="40" autocomplete="off" aria-label="<?= e($mDef) ?>列表页英文副标题">
-            <?php else: ?>
-              <span class="mod-label-note">· 固定展示农历日期</span>
-            <?php endif; ?>
-          </div>
-        </div>
-      <?php endforeach; ?>
-    </div>
-  </div>
-
-  <div class="stat-card mb-6">
+  <div class="admin-panel mb-6">
     <h4 class="font-serif font-bold text-lg mb-4">首页题记</h4>
     <div class="form-group"><label>题记内容</label>
       <textarea class="form-input" name="epigraph" rows="5" maxlength="2000" placeholder="欢迎来到我的数字庭院..."><?= e($s['epigraph']) ?></textarea></div>
@@ -213,24 +176,136 @@
     </div>
   </div>
 
-  <div class="stat-card mb-6">
-    <h4 class="font-serif font-bold text-lg mb-4">网盘展卷台设置</h4>
-    <div class="flex items-center justify-between gap-4 flex-wrap">
-      <div>
-        <div class="font-serif font-bold">音频自动联网匹配歌词</div>
-        <div class="text-sm text-[#787268] font-hand">本地无同名 .lrc 歌词文件时，通过后端代理向开源歌词库 lrclib.net 查询时间轴歌词</div>
-      </div>
-      <select class="form-input max-w-[150px]" name="drive_lyrics_api_enabled">
-        <option value="1"<?= ($s['drive_lyrics_api_enabled'] ?? '1') === '1' ? ' selected' : '' ?>>已启用（默认）</option>
-        <option value="0"<?= ($s['drive_lyrics_api_enabled'] ?? '1') !== '1' ? ' selected' : '' ?>>已禁用</option>
-      </select>
-    </div>
-  </div>
+  <?php
+    $modDefs = Settings::moduleDefaults();
+    $subDefs = Settings::moduleSubDefaults();
+    $customNavCount = 0;
+    foreach ($modDefs as $mKey => $mDef) {
+        if (trim((string) ($s['nav_label_' . $mKey] ?? '')) !== '') {
+            $customNavCount++;
+        }
+        if (isset($subDefs[$mKey]) && trim((string) ($s['nav_sub_' . $mKey] ?? '')) !== '') {
+            $customNavCount++;
+        }
+    }
+    $navSummary = $customNavCount > 0 ? ('已自定义 ' . $customNavCount . ' 项') : '默认文案';
+    $curTz = (string) ($s['timezone'] ?? 'Asia/Shanghai');
+    $curTf = (string) ($s['time_format'] ?? 'H:i');
+    $tzSummary = $curTz . ' · ' . ($curTf === 'h:i A' ? '12h' : '24h');
+    $lyricsOn = ($s['drive_lyrics_api_enabled'] ?? '1') === '1';
+    $lyricsSummary = $lyricsOn ? '歌词匹配：已启用' : '歌词匹配：已禁用';
+    $rw = (string) ($s['url_rewrite'] ?? '0') === '1';
+    $bp = App::basePath();
+    $home = rtrim((Request::isHttps() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? ''), '/') . rtrim($bp, '/');
+    $tryIndex = ($bp === '/' ? '/index.php' : rtrim($bp, '/') . '/index.php') . '$is_args$args';
+    $rwSummary = $rw ? '简洁网址：已开启' : '默认稳妥';
+  ?>
 
-  <?php $rw = (string) ($s['url_rewrite'] ?? '0') === '1'; $bp = App::basePath(); $home = rtrim((Request::isHttps() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? ''), '/') . rtrim($bp, '/'); $tryIndex = ($bp === '/' ? '/index.php' : rtrim($bp, '/') . '/index.php') . '$is_args$args'; ?>
-  <details class="settings-advanced mb-6" id="basic-advanced-details">
-    <summary><i class="ph ph-sliders-horizontal"></i> 高级设置：简洁网址与搜索引擎展示（平时一般不用改）</summary>
-    <div class="space-y-4">
+  <details class="sy-accordion mb-6" id="basic-nav-labels-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-book-open-text"></i><span>左侧书脊与模块名称自定义</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta" id="meta-nav-labels"><?= e($navSummary) ?></span>
+        <span class="sy-accordion-dirty" title="有未保存改动"></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <div class="flex justify-between items-center mb-3 gap-2 flex-wrap">
+        <p class="text-xs text-[#787268] font-hand m-0">模块名限 2–6 个汉字或 2–12 个英文字符，英文副标题限 40 字符以内；留空均自动回退默认文案。</p>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetNavLabels()"><i class="ph ph-arrow-counter-clockwise"></i> 恢复默认</button>
+      </div>
+      <div class="mod-label-table">
+        <div class="mod-label-head" aria-hidden="true">
+          <span>默认模块</span>
+          <span>书脊 / 页面主标题</span>
+          <span>列表页英文副标题</span>
+        </div>
+        <?php foreach ($modDefs as $mKey => $mDef): ?>
+          <?php $hasSub = isset($subDefs[$mKey]); ?>
+          <div class="mod-label-row">
+            <div class="mod-label-name"><?= e($mDef) ?></div>
+            <div class="mod-label-col">
+              <input type="text" class="form-input nav-label-input" id="nav-label-<?= e($mKey) ?>" name="nav_label_<?= e($mKey) ?>" value="<?= e((string) ($s['nav_label_' . $mKey] ?? '')) ?>" placeholder="<?= e($mDef) ?>" maxlength="12" autocomplete="off" aria-label="<?= e($mDef) ?>书脊 / 页面主标题">
+            </div>
+            <div class="mod-label-col">
+              <?php if ($hasSub): ?>
+                <input type="text" class="form-input nav-sub-input" id="nav-sub-<?= e($mKey) ?>" name="nav_sub_<?= e($mKey) ?>" value="<?= e((string) ($s['nav_sub_' . $mKey] ?? '')) ?>" placeholder="<?= e($subDefs[$mKey]) ?>" maxlength="40" autocomplete="off" aria-label="<?= e($mDef) ?>列表页英文副标题">
+              <?php else: ?>
+                <span class="mod-label-note">· 固定展示农历日期</span>
+              <?php endif; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </details>
+
+  <details class="sy-accordion mb-6" id="basic-timezone-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-clock"></i><span>时区与显示格式</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta" id="meta-timezone"><?= e($tzSummary) ?></span>
+        <span class="sy-accordion-dirty" title="有未保存改动"></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="form-group"><label>网站时区</label>
+          <select class="form-input" name="timezone" id="setting-timezone">
+            <?php foreach (Time::zones() as $v => $n): ?><option value="<?= e($v) ?>"<?= $s['timezone'] === $v ? ' selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?>
+          </select></div>
+        <div class="form-group"><label>日期格式</label>
+          <select class="form-input" name="date_format" id="setting-date-format">
+            <?php foreach (Time::dateFormats() as $v => $n): ?><option value="<?= e($v) ?>"<?= $s['date_format'] === $v ? ' selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?>
+          </select></div>
+        <div class="form-group"><label>时间格式</label>
+          <select class="form-input" name="time_format" id="setting-time-format">
+            <?php foreach (Time::timeFormats() as $v => $n): ?><option value="<?= e($v) ?>"<?= $s['time_format'] === $v ? ' selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?>
+          </select></div>
+        <div class="form-group"><label>每周第一天</label>
+          <select class="form-input" name="week_start" id="setting-week-start">
+            <?php foreach (['1' => '周一', '0' => '周日', '6' => '周六'] as $v => $n): ?><option value="<?= $v ?>"<?= $s['week_start'] === (string) $v ? ' selected' : '' ?>><?= $n ?></option><?php endforeach; ?>
+          </select></div>
+      </div>
+      <p class="text-sm text-[#787268] font-hand mt-3 mb-0"><i class="ph ph-info text-[#4a6b65] mr-1"></i> 数据库里统一按世界时（UTC）保存，修改时区后，所有文章的显示时间会自动换算，不会错乱。</p>
+    </div>
+  </details>
+
+  <details class="sy-accordion mb-6" id="basic-drive-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-vinyl-record"></i><span>网盘展卷台设置</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta" id="meta-drive-lyrics"><?= e($lyricsSummary) ?></span>
+        <span class="sy-accordion-dirty" title="有未保存改动"></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <div class="font-serif font-bold">音频自动联网匹配歌词</div>
+          <div class="text-sm text-[#787268] font-hand">本地无同名 .lrc 歌词文件时，通过后端代理向开源歌词库 lrclib.net 查询时间轴歌词</div>
+        </div>
+        <select class="form-input max-w-[150px]" name="drive_lyrics_api_enabled" id="setting-drive-lyrics">
+          <option value="1"<?= $lyricsOn ? ' selected' : '' ?>>已启用（默认）</option>
+          <option value="0"<?= !$lyricsOn ? ' selected' : '' ?>>已禁用</option>
+        </select>
+      </div>
+    </div>
+  </details>
+
+  <details class="sy-accordion mb-6" id="basic-advanced-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-sliders-horizontal"></i><span>高级设置：简洁网址与搜索引擎展示</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta" id="meta-url-rewrite"><?= e($rwSummary) ?></span>
+        <span class="sy-accordion-dirty" title="有未保存改动"></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body space-y-4">
       <div>
         <h4 class="font-serif font-bold text-lg mb-1">文章网址风格</h4>
         <p class="text-sm text-[#5d5d5d] font-hand mb-3">默认网址最稳妥，任何服务器都能打开；服务器配好转发规则后，可以换成简洁的 <span class="path-badge">/post/12.html</span> 网址。切换后旧链接仍会自动跳转。</p>
@@ -317,7 +392,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
     ?>
     <?php foreach ($bizInfo as $biz => $info): ?>
       <?php $b = $bindings[$biz] ?? null; ?>
-      <div class="stat-card mb-6">
+      <div class="admin-panel mb-6">
         <div class="flex justify-between items-center mb-4">
           <h4 class="font-serif font-bold text-lg flex items-center gap-2"><i class="ph <?= $info[0] ?> text-[#8b3a3a]"></i> <?= $info[1] ?></h4>
           <?php if ($info[3] !== ''): ?><span class="tag tag-green"><?= $info[3] ?></span><?php endif; ?>
@@ -358,7 +433,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
       <button type="button" class="btn btn-primary" onclick="openInstanceModal()"><i class="ph ph-plus"></i> 接入新存储空间</button>
     </div>
     <div class="space-y-4 mb-8" id="instance-list">
-      <?php if (!$storages): ?><div class="stat-card text-center font-hand text-[#787268]">还没有存储空间。</div><?php endif; ?>
+      <?php if (!$storages): ?><div class="admin-panel text-center font-hand text-[#787268]">还没有存储空间。</div><?php endif; ?>
       <?php foreach ($storages as $st): ?>
         <?php
           $status = $st['status'];
@@ -396,7 +471,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
       <?php endforeach; ?>
     </div>
 
-    <div class="stat-card">
+    <div class="admin-panel">
       <h4 class="font-serif font-bold text-sm mb-3">存储小常识（放心不丢文件）</h4>
       <div class="text-sm text-[#5d5d5d] font-hand leading-relaxed space-y-2">
         <p><strong>文字和图片分开存：</strong>文章正文、标题、评论都留在网站自己的数据库里；照片、大文件和备份才放在你选好的存储空间里。</p>
@@ -419,7 +494,7 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
             ?>
             <div class="tab-panel" id="tab-ai">
   <form id="ai-settings-form" data-groups="ai" data-dirty-hint="ai-dirty-hint" onsubmit="return saveSettings(this)" autocomplete="off">
-  <div class="stat-card mb-6">
+  <div class="admin-panel mb-6">
     <div class="flex justify-between items-center mb-3 flex-wrap gap-3">
       <div class="flex items-center gap-2 flex-wrap">
         <h4 class="font-serif font-bold text-lg m-0"><i class="ph ph-sparkle text-[#8b3a3a] mr-1"></i> AI 写作助手配置</h4>
@@ -503,64 +578,24 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
   </form>
 </div>
 
-<!-- Tab 3: 安全设置 -->
+<!-- Tab 4: 安全设置 -->
             <div class="tab-panel" id="tab-security">
-  <div class="stat-card mb-8">
-    <h4 class="font-serif font-bold text-lg mb-4">管理员账号</h4>
-    <div class="text-sm text-[#5d5d5d] font-hand mb-4">这是一个单用户博客系统，请妥善保管您的登录信息。修改密码后需要重新登录。</div>
-    <form id="password-form" onsubmit="return changePassword()" autocomplete="off">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="form-group"><label>用户名</label><input type="text" class="form-input input-readonly" value="<?= e($username) ?>" readonly></div>
-        <div class="form-group"><label for="security-current-pwd">当前密码</label><input type="password" class="form-input" id="security-current-pwd" placeholder="输入当前密码" autocomplete="current-password"></div>
-        <div class="form-group"><label for="security-new-pwd">新密码</label><input type="password" class="form-input" id="security-new-pwd" placeholder="至少 8 位" autocomplete="new-password"></div>
-        <div class="form-group"><label for="security-confirm-pwd">确认新密码</label><input type="password" class="form-input" id="security-confirm-pwd" placeholder="再次输入新密码" autocomplete="new-password"></div>
-      </div>
-      <button type="submit" class="btn btn-danger mt-4" id="change-password-btn"><i class="ph ph-key"></i> 修改密码</button>
-    </form>
-  </div>
-
   <?php
+    $ipMode = (string) ($s['ip_header_mode'] ?? 'direct');
+    $ipModeNames = ['direct' => '直连默认', 'cloudflare' => 'Cloudflare', 'nginx' => 'Nginx 反代', 'xff' => '多级 XFF'];
+    $ipSummary = $ipModeNames[$ipMode] ?? '直连默认';
     $tsCfg = Auth::turnstileConfig();
     $tsEnabled = $tsCfg['enabled'];
     $tsReady = $tsCfg['active'];
     $tsSecretSet = $tsCfg['secret_set'];
     $tsTagClass = $tsReady ? 'tag-green' : ($tsEnabled ? 'tag-yellow' : 'tag-gray');
     $tsTagText = $tsReady ? '已生效' : ($tsEnabled ? '未配齐密钥，暂未生效' : '未启用');
+    $tsSummary = $tsReady ? '已生效' : ($tsEnabled ? '未配齐密钥' : '未启用');
   ?>
   <form id="security-settings-form" data-groups="turnstile,session" data-dirty-hint="security-dirty-hint" onsubmit="return saveSettings(this)">
   <input type="hidden" name="force" id="turnstile-force" value="">
-  <div class="stat-card mb-6">
-    <div class="flex justify-between items-center mb-3 flex-wrap gap-3">
-      <div class="flex items-center gap-2 flex-wrap">
-        <h4 class="font-serif font-bold text-lg m-0">登录人机验证（Cloudflare Turnstile）</h4>
-        <span id="turnstile-status-tag" class="tag <?= $tsTagClass ?>"><?= $tsTagText ?></span>
-      </div>
-      <select class="form-input max-w-[150px]" name="turnstile_enabled">
-        <option value="0"<?= !$tsEnabled ? ' selected' : '' ?>>已禁用（默认）</option>
-        <option value="1"<?= $tsEnabled ? ' selected' : '' ?>>已启用</option>
-      </select>
-    </div>
-    <p class="text-sm text-[#787268] font-hand mb-4">仅在设为「已启用」且 Site Key 与 Secret Key 均填写完整时生效；Secret Key 使用 AES-256-GCM 加密入库、留空表示保持原有密钥。</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="form-group">
-        <label for="turnstile-site-key">Site Key（站点密钥）</label>
-        <input type="text" class="form-input" id="turnstile-site-key" name="turnstile_site_key" value="<?= e((string) ($s['turnstile_site_key'] ?? '')) ?>" placeholder="例如 0x4AAAAAAA..." maxlength="200" autocomplete="off">
-      </div>
-      <div class="form-group">
-        <label for="turnstile-secret-key">Secret Key（通信密钥）</label>
-        <div class="secret-input-wrap">
-          <input type="password" class="form-input" id="turnstile-secret-key" name="turnstile_secret_key" value="" placeholder="<?= $tsSecretSet ? '已加密保存，留空表示不修改' : '例如 0x4AAAAAAA...' ?>" maxlength="200" autocomplete="new-password">
-          <button type="button" class="secret-eye-btn" onclick="toggleSecretField(this)" aria-label="显示或隐藏密钥" title="显示/隐藏"><i class="ph ph-eye"></i></button>
-        </div>
-        <label class="check-inline text-xs font-hand text-[#787268] mt-2<?= $tsSecretSet ? '' : ' hidden' ?>" id="turnstile-clear-wrap">
-          <input type="checkbox" name="turnstile_secret_clear" id="turnstile-secret-clear" value="1"> 清空已保存的 Secret Key
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <div class="stat-card mb-6">
-    <h4 class="font-serif font-bold text-lg mb-4">会话安全与反向代理</h4>
+  <div class="admin-panel mb-6">
+    <h4 class="font-serif font-bold text-lg mb-4">会话与公开开关</h4>
     <div class="space-y-4">
       <div class="flex items-center justify-between gap-4">
         <div><div class="font-serif font-bold">记住登录状态</div><div class="text-sm text-[#787268] font-hand">关闭浏览器后仍保持登录</div></div>
@@ -584,28 +619,79 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
           <?php endforeach; ?>
         </select>
       </div>
-      <div class="pt-4 border-t border-dashed border-[#dcd3b2] space-y-4">
-        <div class="flex items-center justify-between gap-4 flex-wrap">
-          <div>
-            <div class="font-serif font-bold">访客真实 IP 来源</div>
-            <div class="text-sm text-[#787268] font-hand">决定防爆破与留言限流读取哪种请求头，切勿乱开防伪造</div>
-          </div>
-          <?php $ipMode = (string) ($s['ip_header_mode'] ?? 'direct'); ?>
-          <select class="form-input max-w-[260px]" id="ip-header-mode" name="ip_header_mode">
-            <option value="direct"<?= $ipMode === 'direct' ? ' selected' : '' ?>>直连服务器 / Nginx 已还原真实 IP（默认，防伪造）</option>
-            <option value="cloudflare"<?= $ipMode === 'cloudflare' ? ' selected' : '' ?>>已接入 Cloudflare（仅信任 CF-Connecting-IP）</option>
-            <option value="nginx"<?= $ipMode === 'nginx' ? ' selected' : '' ?>>Nginx 反向代理（仅信任 X-Real-IP / XFF）</option>
-            <option value="xff"<?= $ipMode === 'xff' ? ' selected' : '' ?>>通用多级反代（仅信任 X-Forwarded-For）</option>
-          </select>
+    </div>
+  </div>
+
+  <details class="sy-accordion mb-6" id="security-ip-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-shield-check"></i><span>访客真实 IP 与可信反向代理</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta" id="meta-security-ip"><?= e($ipSummary) ?></span>
+        <span class="sy-accordion-dirty" title="有未保存改动"></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body space-y-4">
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <div class="font-serif font-bold">访客真实 IP 来源</div>
+          <div class="text-sm text-[#787268] font-hand">决定防爆破与留言限流读取哪种请求头，切勿乱开防伪造</div>
+        </div>
+        <select class="form-input max-w-[260px]" id="ip-header-mode" name="ip_header_mode">
+          <option value="direct"<?= $ipMode === 'direct' ? ' selected' : '' ?>>直连服务器 / Nginx 已还原真实 IP（默认，防伪造）</option>
+          <option value="cloudflare"<?= $ipMode === 'cloudflare' ? ' selected' : '' ?>>已接入 Cloudflare（仅信任 CF-Connecting-IP）</option>
+          <option value="nginx"<?= $ipMode === 'nginx' ? ' selected' : '' ?>>Nginx 反向代理（仅信任 X-Real-IP / XFF）</option>
+          <option value="xff"<?= $ipMode === 'xff' ? ' selected' : '' ?>>通用多级反代（仅信任 X-Forwarded-For）</option>
+        </select>
+      </div>
+      <div class="form-group mb-0">
+        <label for="trusted-proxies">可信反向代理 IP / CIDR 网段（选填）</label>
+        <input type="text" class="form-input" id="trusted-proxies" name="trusted_proxies" value="<?= e((string) ($s['trusted_proxies'] ?? '')) ?>" placeholder="例如：103.21.244.0/22 或 *" maxlength="500">
+        <p class="text-xs text-[#787268] font-hand mt-2 mb-0">本机回环（<span class="path-badge">127.0.0.1</span> / <span class="path-badge">::1</span>）与常见内网代理网关已默认自动信任；若网站直接套了 Cloudflare 回源且未在 Nginx 还原真实 IP，选「已接入 Cloudflare」并在上方补充 Cloudflare 回源网段（见 <span class="path-badge">cloudflare.com/ips</span>）。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sy-accordion mb-6" id="security-turnstile-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-robot"></i><span>登录人机验证（Cloudflare Turnstile）</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta" id="meta-security-turnstile"><?= e($tsSummary) ?></span>
+        <span class="sy-accordion-dirty" title="有未保存改动"></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <div class="flex justify-between items-center mb-3 flex-wrap gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-serif font-bold text-sm text-[#2c2c2c]">当前状态</span>
+          <span id="turnstile-status-tag" class="tag <?= $tsTagClass ?>"><?= $tsTagText ?></span>
+        </div>
+        <select class="form-input max-w-[150px]" name="turnstile_enabled" id="turnstile-enabled">
+          <option value="0"<?= !$tsEnabled ? ' selected' : '' ?>>已禁用（默认）</option>
+          <option value="1"<?= $tsEnabled ? ' selected' : '' ?>>已启用</option>
+        </select>
+      </div>
+      <p class="text-sm text-[#787268] font-hand mb-4">仅在设为「已启用」且 Site Key 与 Secret Key 均填写完整时生效；Secret Key 使用 AES-256-GCM 加密入库、留空表示保持原有密钥。</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="form-group mb-0">
+          <label for="turnstile-site-key">Site Key（站点密钥）</label>
+          <input type="text" class="form-input" id="turnstile-site-key" name="turnstile_site_key" value="<?= e((string) ($s['turnstile_site_key'] ?? '')) ?>" placeholder="例如 0x4AAAAAAA..." maxlength="200" autocomplete="off">
         </div>
         <div class="form-group mb-0">
-          <label for="trusted-proxies">可信反向代理 IP / CIDR 网段（选填）</label>
-          <input type="text" class="form-input" id="trusted-proxies" name="trusted_proxies" value="<?= e((string) ($s['trusted_proxies'] ?? '')) ?>" placeholder="例如：103.21.244.0/22 或 *" maxlength="500">
-          <p class="text-xs text-[#787268] font-hand mt-2">本机回环（<span class="path-badge">127.0.0.1</span> / <span class="path-badge">::1</span>）与常见内网代理网关已默认自动信任；若网站直接套了 Cloudflare 回源且未在 Nginx 还原真实 IP，选「已接入 Cloudflare」并在上方补充 Cloudflare 回源网段（见 <span class="path-badge">cloudflare.com/ips</span>）。</p>
+          <label for="turnstile-secret-key">Secret Key（通信密钥）</label>
+          <div class="secret-input-wrap">
+            <input type="password" class="form-input" id="turnstile-secret-key" name="turnstile_secret_key" value="" placeholder="<?= $tsSecretSet ? '已加密保存，留空表示不修改' : '例如 0x4AAAAAAA...' ?>" maxlength="200" autocomplete="new-password">
+            <button type="button" class="secret-eye-btn" onclick="toggleSecretField(this)" aria-label="显示或隐藏密钥" title="显示/隐藏"><i class="ph ph-eye"></i></button>
+          </div>
+          <label class="check-inline text-xs font-hand text-[#787268] mt-2<?= $tsSecretSet ? '' : ' hidden' ?>" id="turnstile-clear-wrap">
+            <input type="checkbox" name="turnstile_secret_clear" id="turnstile-secret-clear" value="1"> 清空已保存的 Secret Key
+          </label>
         </div>
       </div>
     </div>
-  </div>
+  </details>
+
   <div class="settings-save-bar">
     <div>
       <span class="settings-dirty-badge hidden" id="security-dirty-hint"><i class="ph ph-warning-circle"></i> 有尚未保存的改动</span>
@@ -613,40 +699,28 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
     <button class="btn btn-primary" type="submit"><i class="ph ph-floppy-disk"></i> 保存安全设置</button>
   </div>
   </form>
-</div>
 
-<!-- Tab 4: 时区设置 -->
-            <div class="tab-panel" id="tab-timezone">
-  <form id="timezone-settings-form" data-groups="timezone" data-dirty-hint="timezone-dirty-hint" onsubmit="return saveSettings(this)">
-  <div class="stat-card mb-6">
-    <h4 class="font-serif font-bold text-lg mb-4">时区与显示格式</h4>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="form-group"><label>网站时区</label>
-        <select class="form-input" name="timezone">
-          <?php foreach (Time::zones() as $v => $n): ?><option value="<?= e($v) ?>"<?= $s['timezone'] === $v ? ' selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?>
-        </select></div>
-      <div class="form-group"><label>日期格式</label>
-        <select class="form-input" name="date_format">
-          <?php foreach (Time::dateFormats() as $v => $n): ?><option value="<?= e($v) ?>"<?= $s['date_format'] === $v ? ' selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?>
-        </select></div>
-      <div class="form-group"><label>时间格式</label>
-        <select class="form-input" name="time_format">
-          <?php foreach (Time::timeFormats() as $v => $n): ?><option value="<?= e($v) ?>"<?= $s['time_format'] === $v ? ' selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?>
-        </select></div>
-      <div class="form-group"><label>每周第一天</label>
-        <select class="form-input" name="week_start">
-          <?php foreach (['1' => '周一', '0' => '周日', '6' => '周六'] as $v => $n): ?><option value="<?= $v ?>"<?= $s['week_start'] === (string) $v ? ' selected' : '' ?>><?= $n ?></option><?php endforeach; ?>
-        </select></div>
+  <details class="sy-accordion mt-6 mb-6" id="security-password-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-key"></i><span>修改管理员密码</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta">账号：<?= e($username) ?></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <div class="text-sm text-[#5d5d5d] font-hand mb-4">这是一个单用户博客系统，请妥善保管您的登录信息。修改密码后需要重新登录。</div>
+      <form id="password-form" onsubmit="return changePassword()" autocomplete="off">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-group"><label>用户名</label><input type="text" class="form-input input-readonly" value="<?= e($username) ?>" readonly></div>
+          <div class="form-group"><label for="security-current-pwd">当前密码</label><input type="password" class="form-input" id="security-current-pwd" placeholder="输入当前密码" autocomplete="current-password"></div>
+          <div class="form-group"><label for="security-new-pwd">新密码</label><input type="password" class="form-input" id="security-new-pwd" placeholder="至少 8 位" autocomplete="new-password"></div>
+          <div class="form-group"><label for="security-confirm-pwd">确认新密码</label><input type="password" class="form-input" id="security-confirm-pwd" placeholder="再次输入新密码" autocomplete="new-password"></div>
+        </div>
+        <button type="submit" class="btn btn-danger mt-4" id="change-password-btn"><i class="ph ph-key"></i> 修改密码</button>
+      </form>
     </div>
-    <p class="text-sm text-[#787268] font-hand mt-3"><i class="ph ph-info text-[#4a6b65] mr-1"></i> 数据库里统一按世界时（UTC）保存，修改时区后，所有文章的显示时间会自动换算，不会错乱。</p>
-  </div>
-  <div class="settings-save-bar">
-    <div>
-      <span class="settings-dirty-badge hidden" id="timezone-dirty-hint"><i class="ph ph-warning-circle"></i> 有尚未保存的改动</span>
-    </div>
-    <button class="btn btn-primary" type="submit"><i class="ph ph-floppy-disk"></i> 保存时区设置</button>
-  </div>
-  </form>
+  </details>
 </div>
 
 <!-- Tab 5: 备份还原 -->
@@ -666,85 +740,15 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
   $bkStoreLabel = $bkStore
       ? ($bkStore['name'] . ($bkStore['status'] === 'online' ? '' : ($bkStore['status'] === 'disabled' ? '（已停用）' : '（离线）')))
       : '未配置';
+  $bkFreqNames = ['daily' => '每天', 'weekly' => '每周一', 'monthly' => '每月1日', 'manual' => '仅手动'];
+  $bkEnabled = ($s['backup_enabled'] ?? '0') === '1';
+  $bkFreqLabel = $bkFreqNames[$s['backup_frequency']] ?? (string) $s['backup_frequency'];
+  $bkPolicySummary = $bkEnabled
+      ? ('已启用 · ' . $bkFreqLabel . ($s['backup_frequency'] === 'manual' ? '' : ' ' . $s['backup_time']))
+      : '已停用';
 ?>
 <div class="tab-panel" id="tab-backup">
-  <form id="backup-form" data-dirty-hint="backup-dirty-hint" onsubmit="return saveBackupSettings(this)">
-  <div class="stat-card mb-6">
-    <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
-      <h4 class="font-serif font-bold text-lg flex items-center gap-2 m-0"><i class="ph ph-clock-clockwise text-[#8b3a3a]"></i> 自动备份</h4>
-      <select class="form-input max-w-[150px]" name="backup_enabled"><option value="1"<?= $s['backup_enabled'] === '1' ? ' selected' : '' ?>>已启用</option><option value="0"<?= $s['backup_enabled'] !== '1' ? ' selected' : '' ?>>已停用</option></select>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-      <div class="form-group"><label>备份频率</label>
-        <select class="form-input" name="backup_frequency" id="backup-frequency" onchange="updateBackupPreview()">
-          <?php foreach (['daily' => '每天', 'weekly' => '每周（周一）', 'monthly' => '每月（1 日）', 'manual' => '仅手动'] as $v => $n): ?><option value="<?= $v ?>"<?= $s['backup_frequency'] === $v ? ' selected' : '' ?>><?= $n ?></option><?php endforeach; ?>
-        </select></div>
-      <div class="form-group"><label>执行时间</label><input type="time" class="form-input" name="backup_time" id="backup-time" value="<?= e($s['backup_time']) ?>" onchange="updateBackupPreview()"></div>
-      <div class="form-group"><label>保留份数</label><input type="number" class="form-input" name="backup_keep" id="backup-keep" value="<?= e($s['backup_keep']) ?>" min="1" max="365" onchange="updateBackupPreview()"></div>
-    </div>
-    <div class="form-group mb-4">
-      <label>远程备份路径（留空则使用「备份存储」的根目录）</label>
-      <div class="flex gap-2">
-        <input type="text" class="form-input" name="backup_remote_path" id="backup-remote-path" value="<?= e($s['backup_remote_path']) ?>" placeholder="留空则默认 <?= e($bindings['backup']['root'] ?? '/') ?>">
-        <button type="button" class="btn btn-outline" onclick="openPathBrowser('backup-remote')"><i class="ph ph-folder-open"></i> 浏览</button>
-      </div>
-    </div>
-    <div class="form-group mb-4">
-      <label>备份内容</label>
-      <div class="backup-content-grid">
-        <label class="backup-check-opt"><input type="checkbox" checked disabled><span>文章、相册、评论等全部数据（必选）</span></label>
-        <label class="backup-check-opt"><input type="checkbox" name="backup_with_config" value="1"<?= $s['backup_with_config'] === '1' ? ' checked' : '' ?>><span>存储实例与全部加密密钥配置（推荐）</span></label>
-        <label class="backup-check-opt"><input type="checkbox" name="backup_with_local" value="1"<?= $s['backup_with_local'] === '1' ? ' checked' : '' ?>><span>本机 uploads/ 附件文件</span></label>
-      </div>
-    </div>
-    <div class="backup-dest-bar<?= $bkNeedsWarn ? ' is-warn' : '' ?>">
-      <div class="backup-dest-main">
-        <i class="ph <?= $bkNeedsWarn ? 'ph-warning-circle' : 'ph-hard-drives' ?>"></i>
-        <span><?= $bkReady ? '备份将存入：' : '备份存储未就绪：' ?></span>
-        <span class="path-badge"><?= e($bkStoreLabel . ' · ' . $bkPathDisplay) ?></span>
-        <?php if ($bkReady && $bkFail): ?>
-          <span class="backup-dest-note">上次自动备份失败，请检查存储连通性或空间配置</span>
-        <?php elseif (!$bkReady): ?>
-          <span class="backup-dest-note">请先绑定一个在线存储空间，否则自动/立即备份都会失败</span>
-        <?php endif; ?>
-      </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="jumpToBackupStorage()">
-        <i class="ph ph-sliders-horizontal"></i> <?= $bkReady ? '更换存储空间' : '前往「存储设置 → 存放目录」绑定' ?>
-      </button>
-    </div>
-    <div class="backup-info-box">
-      <div class="backup-preview-line">
-        <i class="ph ph-info text-[#4a6b65]"></i>
-        <span id="backup-preview"></span>
-      </div>
-      <?php if ($s['backup_cron_key'] !== ''): ?>
-      <div class="backup-cron-row">
-        <span class="backup-cron-label">计划任务 URL（宝塔 / 主机每小时访问一次）：</span>
-        <span class="path-badge break-all" id="cron-url"><?= e((Request::isHttps() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '') . url('cron.backup', [], 'key=' . $s['backup_cron_key'])) ?></span>
-        <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('cron-url').textContent).then(function(){showToast('已复制')})" title="复制触发网址"><i class="ph ph-copy"></i> 复制</button>
-      </div>
-      <?php endif; ?>
-      <details class="backup-principle-details">
-        <summary><i class="ph ph-caret-right backup-details-caret"></i> 查看备份原理、跨库格式与密钥迁移说明</summary>
-        <div class="backup-principle-body">
-          <p>备份为通用格式（<span class="path-badge">.json.gz</span>），MySQL 与 SQLite 之间可以互相还原；勾选「存储实例与全部加密密钥配置」后，搬家或重装时系统会在还原过程中自动完成密文重新加密迁移，无需手工重填存储、邮件、Turnstile 或 AI 密钥。</p>
-          <p>勾选「本机 uploads/ 附件文件」会同步打包 <span class="path-badge">-uploads.zip</span> 附件压缩包（含密钥信息，请妥善保管备份包）。为避免拖慢访客访问，自动备份仅通过上方专用网址触发，也可随时点击「立即备份」。</p>
-        </div>
-      </details>
-    </div>
-    <div class="backup-card-foot">
-      <div>
-        <span class="settings-dirty-badge hidden" id="backup-dirty-hint"><i class="ph ph-warning-circle"></i> 有尚未保存的改动</span>
-      </div>
-      <div class="flex gap-2 flex-wrap">
-        <button class="btn btn-primary" type="submit"><i class="ph ph-floppy-disk"></i> 保存备份设置</button>
-        <button class="btn btn-outline" type="button" onclick="runBackupNow(this)"><i class="ph ph-cloud-arrow-up"></i> 立即备份</button>
-      </div>
-    </div>
-  </div>
-  </form>
-
-  <div class="stat-card mb-6">
+  <div class="admin-panel mb-6">
     <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
       <div class="flex items-center gap-2 flex-wrap">
         <h4 class="font-serif font-bold text-lg flex items-center gap-2 m-0"><i class="ph ph-list-bullets text-[#8b3a3a]"></i> 远程备份列表</h4>
@@ -757,9 +761,13 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
         <?php else: ?>
           <span class="tag tag-gray">尚未备份</span>
         <?php endif; ?>
+        <span class="tag <?= $bkEnabled ? 'tag-green' : 'tag-gray' ?>">自动备份：<?= $bkEnabled ? e($bkFreqLabel . ($s['backup_frequency'] === 'manual' ? '' : ' ' . $s['backup_time'])) : '已停用' ?></span>
         <span class="tag tag-gray">保留上限 <?= e($s['backup_keep']) ?> 份</span>
       </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="location.hash='tab-backup';location.reload()"><i class="ph ph-arrows-clockwise"></i> 刷新</button>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button class="btn btn-primary btn-sm" type="button" onclick="runBackupNow(this)"><i class="ph ph-cloud-arrow-up"></i> 立即备份</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="location.hash='tab-backup';location.reload()"><i class="ph ph-arrows-clockwise"></i> 刷新</button>
+      </div>
     </div>
     <div class="overflow-x-auto backup-table-scroll">
       <table class="admin-table backup-table">
@@ -796,35 +804,134 @@ location ~ ^/(data|core|app|tools)/ { deny all; }</pre>
     </div>
   </div>
 
-  <div class="stat-card mb-6 danger-zone">
-    <div class="flex justify-between items-center gap-2 flex-wrap mb-3">
-      <h4 class="font-serif font-bold text-lg flex items-center gap-2 m-0"><i class="ph ph-upload-simple text-[#8b3a3a]"></i> 从本地文件还原</h4>
-      <span class="tag tag-red">高危操作 · 覆盖现有数据</span>
-    </div>
-    <p class="text-sm text-[#5d5d5d] font-hand mb-3">支持上传数据库备份（<span class="path-badge">.json.gz</span>）或本机附件备份（<span class="path-badge">-uploads.zip</span>）。<strong class="text-[#8b3a3a]">还原数据库会覆盖当前全部数据并需重新登录；还原附件会覆盖同名本机文件</strong>（搬家建议先还原数据库，再还原附件）。</p>
-    <div class="restore-picker-row">
-      <input type="file" id="restore-file" accept=".gz,.zip" class="hidden" onchange="onRestoreFileChange(this)">
-      <button type="button" class="btn btn-outline" onclick="document.getElementById('restore-file').click()"><i class="ph ph-folder-open"></i> 选择备份文件</button>
-      <span class="restore-file-name" id="restore-file-name">未选择文件（支持 .json.gz / .zip）</span>
-      <button type="button" class="btn btn-danger" onclick="restoreFromFile()"><i class="ph ph-clock-counter-clockwise"></i> 上传并还原</button>
-    </div>
-    <label class="check-inline text-xs font-hand text-[#787268] mt-3"><input type="checkbox" id="restore-force"> 不备份当前数据，直接还原（只在备份存储不可用时勾选）</label>
-    <details class="backup-legacy-details mt-3">
-      <summary><i class="ph ph-caret-right backup-details-caret"></i> 仅兼容旧版备份：若还原早期版本备份且更换过 config.php，可点此填写源站 app_key</summary>
-      <div class="mt-2 max-w-[460px]">
-        <input type="text" class="form-input" id="restore-old-key" placeholder="留空自动使用新版备份内置迁移凭证" autocomplete="off">
+  <form id="backup-form" data-dirty-hint="backup-dirty-hint" onsubmit="return saveBackupSettings(this)">
+  <details class="sy-accordion mb-6" id="backup-policy-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-clock-clockwise"></i><span>自动备份策略与范围设置</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta" id="meta-backup-policy"><?= e($bkPolicySummary) ?></span>
+        <span class="sy-accordion-dirty" title="有未保存改动"></span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
+        <span class="font-serif font-bold text-sm text-[#2c2c2c]">定时自动备份开关</span>
+        <select class="form-input max-w-[150px]" name="backup_enabled" id="backup-enabled"><option value="1"<?= $bkEnabled ? ' selected' : '' ?>>已启用</option><option value="0"<?= !$bkEnabled ? ' selected' : '' ?>>已停用</option></select>
       </div>
-    </details>
-  </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div class="form-group"><label>备份频率</label>
+          <select class="form-input" name="backup_frequency" id="backup-frequency" onchange="updateBackupPreview()">
+            <?php foreach (['daily' => '每天', 'weekly' => '每周（周一）', 'monthly' => '每月（1 日）', 'manual' => '仅手动'] as $v => $n): ?><option value="<?= $v ?>"<?= $s['backup_frequency'] === $v ? ' selected' : '' ?>><?= $n ?></option><?php endforeach; ?>
+          </select></div>
+        <div class="form-group"><label>执行时间</label><input type="time" class="form-input" name="backup_time" id="backup-time" value="<?= e($s['backup_time']) ?>" onchange="updateBackupPreview()"></div>
+        <div class="form-group"><label>保留份数</label><input type="number" class="form-input" name="backup_keep" id="backup-keep" value="<?= e($s['backup_keep']) ?>" min="1" max="365" onchange="updateBackupPreview()"></div>
+      </div>
+      <div class="form-group mb-4">
+        <label>远程备份路径（留空则使用「备份存储」的根目录）</label>
+        <div class="flex gap-2">
+          <input type="text" class="form-input" name="backup_remote_path" id="backup-remote-path" value="<?= e($s['backup_remote_path']) ?>" placeholder="留空则默认 <?= e($bindings['backup']['root'] ?? '/') ?>">
+          <button type="button" class="btn btn-outline" onclick="openPathBrowser('backup-remote')"><i class="ph ph-folder-open"></i> 浏览</button>
+        </div>
+      </div>
+      <div class="form-group mb-4">
+        <label>备份内容</label>
+        <div class="backup-content-grid">
+          <label class="backup-check-opt"><input type="checkbox" checked disabled><span>文章、相册、评论等全部数据（必选）</span></label>
+          <label class="backup-check-opt"><input type="checkbox" name="backup_with_config" value="1"<?= $s['backup_with_config'] === '1' ? ' checked' : '' ?>><span>存储实例与全部加密密钥配置（推荐）</span></label>
+          <label class="backup-check-opt"><input type="checkbox" name="backup_with_local" value="1"<?= $s['backup_with_local'] === '1' ? ' checked' : '' ?>><span>本机 uploads/ 附件文件</span></label>
+        </div>
+      </div>
+      <div class="backup-dest-bar<?= $bkNeedsWarn ? ' is-warn' : '' ?>">
+        <div class="backup-dest-main">
+          <i class="ph <?= $bkNeedsWarn ? 'ph-warning-circle' : 'ph-hard-drives' ?>"></i>
+          <span><?= $bkReady ? '备份将存入：' : '备份存储未就绪：' ?></span>
+          <span class="path-badge"><?= e($bkStoreLabel . ' · ' . $bkPathDisplay) ?></span>
+          <?php if ($bkReady && $bkFail): ?>
+            <span class="backup-dest-note">上次自动备份失败，请检查存储连通性或空间配置</span>
+          <?php elseif (!$bkReady): ?>
+            <span class="backup-dest-note">请先绑定一个在线存储空间，否则自动/立即备份都会失败</span>
+          <?php endif; ?>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="jumpToBackupStorage()">
+          <i class="ph ph-sliders-horizontal"></i> <?= $bkReady ? '更换存储空间' : '前往「存储设置 → 存放目录」绑定' ?>
+        </button>
+      </div>
+      <div class="backup-info-box">
+        <div class="backup-preview-line">
+          <i class="ph ph-info text-[#4a6b65]"></i>
+          <span id="backup-preview"></span>
+        </div>
+        <?php if ($s['backup_cron_key'] !== ''): ?>
+        <div class="backup-cron-row">
+          <span class="backup-cron-label">计划任务 URL（宝塔 / 主机每小时访问一次）：</span>
+          <span class="path-badge break-all" id="cron-url"><?= e((Request::isHttps() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '') . url('cron.backup', [], 'key=' . $s['backup_cron_key'])) ?></span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('cron-url').textContent).then(function(){showToast('已复制')})" title="复制触发网址"><i class="ph ph-copy"></i> 复制</button>
+        </div>
+        <?php endif; ?>
+        <details class="backup-principle-details">
+          <summary><i class="ph ph-caret-right backup-details-caret"></i> 查看备份原理、跨库格式与密钥迁移说明</summary>
+          <div class="backup-principle-body">
+            <p>备份为通用格式（<span class="path-badge">.json.gz</span>），MySQL 与 SQLite 之间可以互相还原；勾选「存储实例与全部加密密钥配置」后，搬家或重装时系统会在还原过程中自动完成密文重新加密迁移，无需手工重填存储、邮件、Turnstile 或 AI 密钥。</p>
+            <p>勾选「本机 uploads/ 附件文件」会同步打包 <span class="path-badge">-uploads.zip</span> 附件压缩包（含密钥信息，请妥善保管备份包）。为避免拖慢访客访问，自动备份仅通过上方专用网址触发，也可随时点击「立即备份」。</p>
+          </div>
+        </details>
+      </div>
+      <div class="backup-card-foot">
+        <div>
+          <span class="settings-dirty-badge hidden" id="backup-dirty-hint"><i class="ph ph-warning-circle"></i> 有尚未保存的改动</span>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button class="btn btn-primary" type="submit"><i class="ph ph-floppy-disk"></i> 保存备份设置</button>
+          <button class="btn btn-outline" type="button" onclick="runBackupNow(this)"><i class="ph ph-cloud-arrow-up"></i> 立即备份</button>
+        </div>
+      </div>
+    </div>
+  </details>
+  </form>
 
-  <div class="stat-card mb-6">
-    <div class="backup-export-row">
-      <div class="backup-export-info">
-        <h4 class="font-serif font-bold text-lg flex items-center gap-2 mb-1"><i class="ph ph-export text-[#8b3a3a]"></i> 长线数据便携 · 导出全部文章为 Markdown</h4>
-        <p class="text-sm text-[#5d5d5d] font-hand m-0">按 <span class="path-badge">YYYY/YYYY-MM-DD-标题.md</span> 导出全部日志与草稿，附带标准 YAML FrontMatter（标题、日期、分类、标签、天气、心情、可见性）打包为 ZIP 下载，便于长期归档或迁移到本地笔记软件。</p>
+  <details class="sy-accordion danger-zone mb-6" id="backup-restore-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-upload-simple"></i><span>从本地文件还原</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta">高危操作</span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <p class="text-sm text-[#5d5d5d] font-hand mb-3">支持上传数据库备份（<span class="path-badge">.json.gz</span>）或本机附件备份（<span class="path-badge">-uploads.zip</span>）。<strong class="text-[#8b3a3a]">还原数据库会覆盖当前全部数据并需重新登录；还原附件会覆盖同名本机文件</strong>（搬家建议先还原数据库，再还原附件）。</p>
+      <div class="restore-picker-row">
+        <input type="file" id="restore-file" accept=".gz,.zip" class="hidden" onchange="onRestoreFileChange(this)">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('restore-file').click()"><i class="ph ph-folder-open"></i> 选择备份文件</button>
+        <span class="restore-file-name" id="restore-file-name">未选择文件（支持 .json.gz / .zip）</span>
+        <button type="button" class="btn btn-danger" onclick="restoreFromFile()"><i class="ph ph-clock-counter-clockwise"></i> 上传并还原</button>
       </div>
-      <button type="button" class="btn btn-outline shrink-0" onclick="exportPostsMarkdown(this)"><i class="ph ph-file-arrow-down"></i> 导出全部文章为 Markdown</button>
+      <label class="check-inline text-xs font-hand text-[#787268] mt-3"><input type="checkbox" id="restore-force"> 不备份当前数据，直接还原（只在备份存储不可用时勾选）</label>
+      <details class="backup-legacy-details mt-3">
+        <summary><i class="ph ph-caret-right backup-details-caret"></i> 仅兼容旧版备份：若还原早期版本备份且更换过 config.php，可点此填写源站 app_key</summary>
+        <div class="mt-2 max-w-[460px]">
+          <input type="text" class="form-input" id="restore-old-key" placeholder="留空自动使用新版备份内置迁移凭证" autocomplete="off">
+        </div>
+      </details>
     </div>
-  </div>
+  </details>
+
+  <details class="sy-accordion mb-6" id="backup-export-details">
+    <summary class="sy-accordion-head">
+      <span class="sy-accordion-title"><i class="ph ph-export"></i><span>长线数据便携 · 导出全部文章为 Markdown</span></span>
+      <span class="sy-accordion-side">
+        <span class="sy-accordion-meta">ZIP 导出</span>
+        <i class="ph ph-caret-right sy-accordion-caret"></i>
+      </span>
+    </summary>
+    <div class="sy-accordion-body">
+      <div class="backup-export-row">
+        <div class="backup-export-info">
+          <p class="text-sm text-[#5d5d5d] font-hand m-0">按 <span class="path-badge">YYYY/YYYY-MM-DD-标题.md</span> 导出全部日志与草稿，附带标准 YAML FrontMatter（标题、日期、分类、标签、天气、心情、可见性）打包为 ZIP 下载，便于长期归档或迁移到本地笔记软件。</p>
+        </div>
+        <button type="button" class="btn btn-outline shrink-0" onclick="exportPostsMarkdown(this)"><i class="ph ph-file-arrow-down"></i> 导出全部文章为 Markdown</button>
+      </div>
+    </div>
+  </details>
 </div>
 </main>

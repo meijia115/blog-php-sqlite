@@ -336,7 +336,24 @@ body.is-admin .seal-btn:not(.seal-btn-return):hover {
 }
 
 .btn:focus-visible {
-  box-shadow: 0 0 0 2px var(--focus-ring);
+  outline: 2px solid rgba(139, 58, 58, 0.55);
+  outline-offset: 2px;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+.tab-btn:focus-visible,
+.sub-tab-btn:focus-visible,
+.nav-link:focus-visible,
+.sy-accordion-head:focus-visible,
+.seal-btn:focus-visible,
+button.seal-btn:focus-visible,
+button.mobile-menu-btn:focus-visible,
+.index-link:focus-visible,
+.pagination-link:focus-visible {
+  outline: 2px solid rgba(139, 58, 58, 0.55);
+  outline-offset: 2px;
 }
 
 .btn-primary {
@@ -1150,7 +1167,7 @@ select.form-input {
 .tag-red { background: rgba(139, 58, 58, 0.08); color: var(--accent-color); }
 .tag-green { background: rgba(74, 107, 101, 0.08); color: #4a6b65; }
 .tag-gray { background: rgba(0, 0, 0, 0.04); color: #888; }
-.tag-yellow { background: rgba(169, 50, 38, 0.08); color: #a93226; }
+.tag-yellow { background: rgba(138, 101, 16, 0.12); color: var(--state-warn-text); }
 
 .post-tag-chip {
   display: inline-flex;
@@ -1243,7 +1260,7 @@ body:not(.is-admin) .entry-private { display: none !important; }
   vertical-align: middle;
 }
 
-.status-lock { color: #bfa57d; }
+.status-lock { color: var(--gold-text); }
 .status-lock-key { color: #a93226; }
 .status-private { color: var(--text-hint); }
 
@@ -1455,6 +1472,7 @@ body:not(.is-admin) .section-private { display: none !important; }
   line-height: 1.92;
   letter-spacing: 0.03em;
   text-align: justify;
+  text-justify: inter-ideograph;
   color: var(--text-main);
 }
 
@@ -3102,3 +3120,24 @@ details > summary::-webkit-details-marker { display: none; }
 .sy-host-item.is-danger { color: #b23b30; }
 .sy-host-item.is-danger:hover { background: rgba(196, 73, 60, 0.1); }
 .sy-host-sep { height: 1px; background: var(--line-color); margin: 4px 6px; }
+
+/* -------------------------------------------------------------------
+   30. 减弱动效偏好 (Reduced Motion)
+   ------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .sy-img-stage.is-loading {
+    animation: none;
+  }
+}

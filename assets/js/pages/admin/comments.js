@@ -56,6 +56,37 @@
 })(window);
 
 /* 评论设置（审核、验证题、黑名单、邮件通知） */
+function syncCommentAccordionMeta(acc) {
+  if (!acc || !acc.id) return;
+  if (acc.id === 'comment-blacklist-details') {
+    var total = 0;
+    acc.querySelectorAll('textarea').forEach(function (ta) {
+      String(ta.value || '').split(/\r\n|\r|\n/).forEach(function (line) {
+        if (line.trim() !== '') total++;
+      });
+    });
+    var mBlk = document.getElementById('meta-comment-blacklist');
+    if (mBlk) mBlk.textContent = total > 0 ? ('已配置 ' + total + ' 条') : '未配置';
+  } else if (acc.id === 'comment-mail-details') {
+    var sel = acc.querySelector('select[name="mail_enabled"]');
+    var mMail = document.getElementById('meta-comment-mail');
+    if (mMail && sel) mMail.textContent = sel.value === '1' ? '已开启' : '未开启';
+  }
+}
+
+(function () {
+  var modal = document.getElementById('comment-settings-modal');
+  if (!modal) return;
+  ['input', 'change'].forEach(function (ev) {
+    modal.addEventListener(ev, function (e) {
+      var acc = e.target && e.target.closest ? e.target.closest('.sy-accordion') : null;
+      if (!acc) return;
+      acc.classList.add('is-dirty');
+      syncCommentAccordionMeta(acc);
+    });
+  });
+})();
+
 function saveCommentSettings(form) {
   var data = {};
   Array.prototype.forEach.call(form.elements, function (el) {
@@ -67,7 +98,13 @@ function saveCommentSettings(form) {
   apiPost(SY.api.commentSettings, data).then(function (r) {
     if (btn) btn.disabled = false;
     showToast(r.msg);
-    if (r.ok) document.getElementById('comment-settings-modal').classList.remove('active');
+    if (r.ok) {
+      form.querySelectorAll('.sy-accordion.is-dirty').forEach(function (acc) {
+        acc.classList.remove('is-dirty');
+      });
+      form.querySelectorAll('.sy-accordion').forEach(syncCommentAccordionMeta);
+      document.getElementById('comment-settings-modal').classList.remove('active');
+    }
   });
   return false;
 }

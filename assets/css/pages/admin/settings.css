@@ -5,7 +5,7 @@
 .instance-card.disabled * { opacity: 0.9; }
 .status-badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; }
 .file-browser { border: 1px solid var(--line-color); background: white; border-radius: 4px; max-height: 300px; overflow-y: auto; }
-.fb-item i { color: #bfa57d; font-size: 18px; }
+.fb-item i { color: var(--gold-text); font-size: 18px; }
 /* 备份还原 / 通用小组件（重构新增） */
 .info-tip { background: rgba(74,107,101,0.05); }
 .opt-disabled { color: var(--text-hint); }
@@ -17,7 +17,7 @@
 .settings-advanced > summary::-webkit-details-marker { display: none; }
 .settings-advanced[open] > summary { color: var(--accent-color); margin-bottom: 1rem; padding-bottom: 0.65rem; border-bottom: 1px dashed var(--line-color); }
 .settings-save-bar { position: sticky; bottom: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; padding: 0.85rem 1.15rem; background: rgba(247,241,227,0.96); backdrop-filter: blur(4px); border: 1px solid var(--line-color); border-radius: var(--radius-md); box-shadow: 0 -2px 12px rgba(0,0,0,0.06); }
-.settings-dirty-badge { font-family: var(--font-hand); font-size: 0.84rem; color: #a86800; display: inline-flex; align-items: center; gap: 5px; }
+.settings-dirty-badge { font-family: var(--font-hand); font-size: 0.84rem; color: var(--state-warn-text); display: inline-flex; align-items: center; gap: 5px; }
 .settings-dirty-badge.hidden { display: none; }
 .s3-guide-box { background: rgba(74,107,101,0.06); border: 1px dashed rgba(74,107,101,0.28); border-radius: 4px; padding: 0.65rem 0.85rem; font-family: var(--font-hand); font-size: 0.82rem; color: #445b56; line-height: 1.6; }
 .s3-guide-box.hidden { display: none; }

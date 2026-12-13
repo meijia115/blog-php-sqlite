@@ -8,7 +8,7 @@
   --spine-color: #2c2a29;
   --text-main: #2c2c2c;
   --text-muted: #5d5d5d;
-  --text-hint: #787268;   /* 原 #999，在宣纸底 #f7f1e3 上对比度偏低 */
+  --text-hint: #6b655b;   /* 在宣纸底 #f7f1e3 上达到 WCAG AA ≥ 4.5:1 */
   --text-disabled: #ccc;
   --accent-color: #8b3a3a;
   --accent-hover: #a54444;
@@ -34,7 +34,9 @@
   /* 状态色（原稿散落在各页行内样式中，统一收归） */
   --state-ok: #4a6b65;
   --state-busy: #d4ac0d;
+  --state-warn-text: #8a6510;
   --state-danger: #c4493c;
   --gold: #bfa57d;
+  --gold-text: #8f6a2e;
   --seal: #a93226;
 }

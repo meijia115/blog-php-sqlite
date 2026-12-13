@@ -22,7 +22,7 @@ View::partial('post-lightbox');
 View::partial('encrypt-modal');
 View::end();
 ?>
-<main class="flex-1 tex-paper p-6 md:p-12 shadow-[inset_15px_0_20px_-10px_rgba(0,0,0,0.1)] relative">
+<main class="flex-1 tex-paper p-6 md:p-12 shadow-[inset_15px_0_20px_-10px_rgba(0,0,0,0.1)] relative<?= $showToc ? '' : ' post-no-toc' ?>">
   <header class="mb-10 border-b border-theme-line pb-6 relative">
     <a href="<?= url('posts') ?>" class="back-link"><i class="ph ph-arrow-left"></i> 返回<?= e(module_name('posts')) ?></a>
     <h2 class="text-3xl font-bold text-theme-ink mb-3 font-serif"><?= e($post['title']) ?></h2>

@@ -51,7 +51,7 @@ View::start('after'); ?>
     </div>
 
     <div id="img-pane-local">
-      <div class="stat-card mb-3 p-card">
+      <div class="admin-panel mb-3 p-card">
         <h4 class="font-serif font-bold text-sm mb-2">从电脑上传（自动存入文章目录并插入）</h4>
         <div class="upload-zone border-2 border-dashed border-[#dcd3b2] rounded p-4 text-center cursor-pointer" onclick="document.getElementById('modal-img-input').click()">
           <i class="ph ph-image text-2xl text-[#bfa57d] block mb-1"></i>
@@ -59,11 +59,11 @@ View::start('after'); ?>
           <input type="file" id="modal-img-input" accept="image/*" multiple class="hidden" onchange="uploadFromImageModal(this.files); this.value=''">
         </div>
       </div>
-      <div class="stat-card mb-3 p-card hidden" id="modal-attach-wrap">
+      <div class="admin-panel mb-3 p-card hidden" id="modal-attach-wrap">
         <h4 class="font-serif font-bold text-sm mb-2">从本文已传图片中选择</h4>
         <div class="img-pick-grid" id="modal-attach-grid"></div>
       </div>
-      <div class="stat-card p-card">
+      <div class="admin-panel p-card">
         <h4 class="font-serif font-bold text-sm mb-2">或填写网络图片网址</h4>
         <div class="flex gap-2 flex-wrap">
           <input type="url" class="form-input flex-1 min-w-[180px]" id="modal-img-url" placeholder="https://... 或站内路径">
@@ -451,7 +451,7 @@ View::start('after'); ?>
   </form>
 
   <!-- 附件：按 年/月/日 自动归档 -->
-  <div class="stat-card mt-6" id="attach-card">
+  <div class="admin-panel mt-6" id="attach-card">
     <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
       <h4 class="font-serif font-bold text-sm">文章附件 <span class="tag tag-gray ml-1" id="attach-count">0</span></h4>
       <span class="text-xs editor-hint-text font-hand">自动存入日期目录 <span class="path-badge"><?= date('Y/m/d') ?>/</span></span>
